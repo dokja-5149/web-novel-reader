@@ -4,13 +4,14 @@ function spineTile(b,i){
  const item=document.createElement("div");
  item.className="item spineItem";
  const seed=Array.from(b.id).reduce((n,ch)=>(31*n+ch.charCodeAt(0))>>>0,0);
- item.style.setProperty("--cloth",cloth[(seed+i)%cloth.length]);
+ item.style.setProperty("--cloth",cloth[seed%cloth.length]);
  item.style.setProperty("--rise",((seed%6)*2)+"%");
  const full=[b.title,b.author,b.room].filter(Boolean).join(" · ");
  item.innerHTML='<button class="tile spine"><span class="finial" aria-hidden="true">'+["✧","❖","✦","◇"][seed%4]+'</span><span class="spineTitle"></span><span class="binding" aria-hidden="true"></span></button><button class="spineInfo" aria-label="Book details">'+icon("more")+'</button>';
  const tile=item.querySelector(".tile");
  tile.title=full;tile.setAttribute("aria-label",full);
  tile.querySelector(".spineTitle").textContent=b.title;
+ if(b.title.length>14)tile.querySelector(".spineTitle").classList.add("long");
  bindTile(item,b);
  item.querySelector(".spineInfo").onclick=()=>spineInfo(b);
  return item;
