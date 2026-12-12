@@ -108,6 +108,7 @@ async function openBook(b) {
   }
   doc = loaded;
   current = b;
+  useBookSettings(b);
   sourceText = data.text;
   chapters = data.toc;
   current.last = Date.now();
@@ -141,6 +142,7 @@ async function leave() {
   doc?.destroy();
   pdfOffsets = [];
   doc = null;
+  releaseSettings();
   current = null;
   sourceText = "";
   pdfText = "";
@@ -193,9 +195,9 @@ function pageNode(n, side) {
     el.classList.add("facsimile");
     if (!scrolling()) el.ready=paint(el, n);
   } else
-    textBlock(el, n).textContent = sourceText
+    fillText(textBlock(el,n),sourceText
       .slice(starts[n], starts[n + 1])
-      .trimEnd();
+      .trimEnd());
   return el;
 }
 // Fit actual browser line boxes, retaining character offsets across text settings.
@@ -210,7 +212,7 @@ function paginate() {
     limit = box.clientHeight;
   let pos = 0;
   const fit = (end) => {
-    box.textContent = sourceText.slice(pos, end).trimEnd();
+    fillText(box,sourceText.slice(pos,end).trimEnd());
     return box.scrollHeight <= limit;
   };
   while (pos < sourceText.length) {

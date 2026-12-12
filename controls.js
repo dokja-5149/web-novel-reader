@@ -35,18 +35,20 @@ function field(key,label,values){
     '<input'+attrs+' type="'+(type==='number'?'number':values||'text')+'" '+(type==='number'?values:'')+' value="'+esc(value)+'">')+'</label>';
 }
 function advanced(){
-  popup('<h2>Reading settings</h2><h4>Layout</h4>'+field('darkPDF','Invert PDF pages including images')+field('layout','Pages',['Auto','Single','Double'])+
+  popup('<h2>Reading settings</h2><h4>Layout</h4>'+typography()+field('darkPDF','Invert PDF pages including images')+field('layout','Pages',['Auto','Single','Double'])+
     field('scrollRate','Auto-scroll px/s (0 off)','min="0" max="200"')+
     '<h4>Page animations</h4>'+field('transition','Turn',['Curl','Horizontal','Vertical','Fade','Instant'])+field('speed','Duration (ms)','min="130" max="2000"')+
     '<h4>Focus mode · tap centre to restore</h4>'+field('delay','Hide after seconds (0 off)','min="0" max="600"')+
     ['Toolbar','Arrows','Progress','Numbers','Title','Chapter','Guide'].map(k=>field('hide'+k,'Hide '+k.toLowerCase())).join('')+
     (native?'<h4>Android</h4>'+field('volumeKeys','Volume keys turn pages')+field('haptic','Page vibration'):
     '<h4>Keyboard shortcuts</h4>'+field('nextKey','Next')+field('prevKey','Previous')+field('fullKey','Fullscreen')+field('markKey','Bookmark')),'comfort');
+  bindTypography();
   for(const el of all('[data-pref]')) el.onchange=()=>{
     const key=el.dataset.pref;
     if(!el.checkValidity() || (el.type!=='checkbox'&&!el.value.trim())){advanced();return}
     prefs[key]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;
     if(key==='layout')prefs.singlePage=false;
+    if(key.endsWith("Color"))prefs.theme="Custom";
     applyComfort();
     if(current) layout();
   };

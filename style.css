@@ -1140,3 +1140,17 @@ input.edge{width:72px}
 .compact .rename{bottom:6px}
 @media (hover:none){.tile:hover .cover{transform:none}.manage{opacity:1}}
 summary{cursor:pointer;color:var(--gold);padding:14px 0}#home h2 #groupName{font:inherit;color:inherit;background:transparent;padding:0;margin:0}
+body[data-paper=Sepia]{--paper:#ecd2a1;--ink:#4a2e19}
+body[data-paper=Parchment]{--paper:#e2c692;--ink:#35251a}
+body[data-paper=AMOLED]{--paper:#000;--ink:#dedad2}
+body[data-paper=Midnight]{--paper:#0b1832;--ink:#d1e0ff}
+body[data-paper=Slate]{--paper:#292d31;--ink:#e3e3e3}
+body[data-paper=Custom]{--paper:var(--paperColor);--ink:var(--inkColor)}
+body:not(.contrast) .paper small{color:var(--ink)}
+body:not(.clear) :is(.paper article,#sample){font-family:var(--face),Georgia,serif}
+body:not(.airy) :is(.paper article,#sample){line-height:var(--leading);letter-spacing:var(--letter);word-spacing:var(--word)}
+.paper article{text-align:var(--align)}
+.paper:not(.facsimile){padding-inline:calc(var(--pw)*var(--margin))}
+.paper article>span{display:block}
+.paper article>span+span{padding-top:var(--paragraph)}
+.choice input[type=color]{height:42px;width:84px;appearance:auto}

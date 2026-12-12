@@ -13,6 +13,7 @@ const defaults = {
   theme: "Ivory",
   mode: "book",
   group:"All books",ordering:"Recent",
+  face:"Reader",leading:1.55,letter:0,word:0,paragraph:0,margin:8.3,align:"start",paperColor:"#fcf4e5",inkColor:"#291c12",
   view:0,
   scrollRate:0,
   transition:"Curl",speed:620,
@@ -89,13 +90,14 @@ async function wake() {
 }
 function savePrefs() {
   try {
-    localStorage.setItem("novelume-prefs", JSON.stringify(prefs));
+    localStorage.setItem("novelume-prefs", JSON.stringify(globalSettings()));
   } catch {
     notify("Preference storage is unavailable.");
   }
 }
 function applyComfort() {
   applyControls();
+  styleText();
   for (const k of ["clear", "airy", "contrast", "big", "still"])
     document.body.classList.toggle(k, !!prefs[k]);
   document.body.classList.toggle("static", !prefs.animated);
@@ -192,7 +194,7 @@ function appearance() {
       (fixed
         ? "<small>Zoom in to pan a single page. Choose Text view to resize selectable text.</small>"
         : '<h4>Paper</h4><div class="row">' +
-          ["Ivory", "White", "Night"]
+          ["Ivory","White","Night","Sepia","Parchment","AMOLED","Midnight","Slate","Custom"]
             .map(
               (t) =>
                 '<button data-theme="' +
