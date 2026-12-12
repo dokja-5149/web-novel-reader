@@ -42,7 +42,7 @@ function bookDetails(b) {
       esc(
         [
           b.author,
-          b.room || "Unassigned",
+          roomLabel(b.room),
           b.kind.toUpperCase(),
           b.percent + "%",
         ]

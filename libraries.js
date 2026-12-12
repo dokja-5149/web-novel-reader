@@ -20,6 +20,15 @@ function activeBooks() {
   if (prefs.room === "*") return library;
   return library.filter((b) => (b.room || "") === prefs.room);
 }
+// Keep any custom library created under the same name in older versions distinct.
+function roomLabel(name){
+  if(!name)return "My Books";
+  if(name==="*")return "All libraries";
+  return name.toLowerCase()==="my books"?name+" (custom)":name;
+}
+function newRoomAllowed(name){
+ return validRoom(name)&&name.toLowerCase()!=="my books";
+}
 function roomOptions(selected, names = rooms, includeAll = false) {
   const options = [...(includeAll ? ["*"] : []), ...names, ""];
   return options
@@ -30,7 +39,7 @@ function roomOptions(selected, names = rooms, includeAll = false) {
         '" ' +
         (selected === name ? "selected" : "") +
         ">" +
-        esc(name === "*" ? "All libraries" : name || "Unassigned") +
+        esc(roomLabel(name)) +
         "</option>",
     )
     .join("");
@@ -74,7 +83,7 @@ function manageRooms() {
     row.className = "roomRow";
     row.innerHTML =
       '<button class="enterRoom">' +
-      esc(name) +
+      esc(roomLabel(name)) +
       " <small>" +
       (counts.get(name) || 0) +
       '</small></button><button class="renameRoom">Rename</button>';
@@ -138,11 +147,11 @@ async function saveRoom(event, old) {
   event.preventDefault();
   const name = new FormData(event.target).get("name").trim();
   if (
-    !validRoom(name) ||
+    !newRoomAllowed(name) ||
     rooms.some((r) => r !== old && r.toLowerCase() === name.toLowerCase())
   )
     return notify(
-      "Choose a unique name other than All libraries or Unassigned.",
+      "Choose a unique name other than All libraries or My Books.",
     );
   await changeRooms(old ? [old] : [], name, true);
   panel.close();
@@ -184,7 +193,7 @@ function roomActions() {
           : "Move ") +
           count +
           " books to " +
-          (dest || "Unassigned") +
+          roomLabel(dest) +
           "? No books will be deleted.",
       )
     )

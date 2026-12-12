@@ -173,13 +173,13 @@ $("#batchMove").onclick = () => {
     const name = data.get("newName").trim();
     if (
       name &&
-      (!validRoom(name) ||
+      (!newRoomAllowed(name) ||
         rooms.some((r) => r.toLowerCase() === name.toLowerCase()))
     )
       return notify("Choose a different name or select an existing library.");
     const dest = name || data.get("dest");
     await editSelected(ids, (b) => (b.room = dest), name);
-    await finishBatch(ids.length + " books moved to " + (dest || "Unassigned"));
+    await finishBatch(ids.length + " books moved to " + roomLabel(dest));
     switchRoom(dest);
   };
 };
@@ -196,7 +196,7 @@ $("#batchDelete").onclick = () => {
             "<li>" +
             esc(b.title) +
             " · " +
-            esc(b.room || "Unassigned") +
+            esc(roomLabel(b.room)) +
             "</li>",
         )
         .join("") +

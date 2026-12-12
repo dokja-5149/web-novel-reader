@@ -241,7 +241,7 @@ function renderShelf() {
     (prefs.group === "All books"
       ? prefs.room === "*"
         ? "My bookshelf"
-        : prefs.room || "Unassigned"
+        : roomLabel(prefs.room)
       : prefs.group);
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
