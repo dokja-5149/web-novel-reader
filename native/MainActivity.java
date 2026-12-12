@@ -7,6 +7,11 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.graphics.Insets;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
+    @Override public void onBackPressed() {
+        getBridge().getWebView().evaluateJavascript("Boolean(window.novelumeBack && window.novelumeBack())", result -> {
+            if (!"true".equals(result)) super.onBackPressed();
+        });
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
