@@ -149,6 +149,7 @@ function plainText(text) {
   return { text: text.replace(/^# /gm, "  "), toc };
 }
 async function importBooks(files) {
+  const known=await listBooks();
   panel.close();
   for (const file of files) {
     try {
@@ -157,6 +158,10 @@ async function importBooks(files) {
         throw Error("Choose a PDF, EPUB, TXT or Markdown file.");
       const b = newBook(file.name.replace(/\.[^.]+$/, ""), kind);
       notify("Adding " + file.name + "…");
+      if(crypto.subtle){
+        b.digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await file.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("");
+        if(known.some(book=>book.digest===b.digest) && !confirm("This file is already on your shelf. Add a copy?")) continue;
+      }
       if (kind === "pdf") {
         const doc = await pdfDocument(file);
         try {
@@ -171,6 +176,7 @@ async function importBooks(files) {
         b.author = info.author || "";
       } else plainText(await file.text());
       await storeBook(b, file);
+      known.push(b);
       notify("Added " + b.title);
     } catch (e) {
       alert(file.name + " — " + e.message);
