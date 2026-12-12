@@ -69,4 +69,25 @@ public class ReadingPlugin extends Plugin {
         if (speech != null) { speech.stop(); speech.shutdown(); }
         super.handleOnDestroy();
     }
+    @PluginMethod public void saveFile(PluginCall call) {
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+        intent.setType("application/octet-stream");
+        intent.putExtra(android.content.Intent.EXTRA_TITLE, call.getString("name"));
+        startActivityForResult(call, intent, "writeFile");
+    }
+    @com.getcapacitor.annotation.ActivityCallback
+    private void writeFile(PluginCall call, androidx.activity.result.ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null) {
+            call.reject("Export cancelled"); return;
+        }
+        new Thread(() -> {
+            try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(result.getData().getData())) {
+                out.write(android.util.Base64.decode(call.getString("data"), android.util.Base64.DEFAULT));
+                out.flush();
+            } catch (Exception e) { call.reject("Could not save file", e); return; }
+            call.resolve();
+        }).start();
+    }
 }

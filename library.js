@@ -55,7 +55,8 @@ function newBook(title, kind) {
     percent: 0,
   };
 }
-function download(blob, name) {
+async function download(blob, name) {
+  if (window.Capacitor?.isNativePlatform?.()) return Capacitor.Plugins.Reading.saveFile({name, data:(await dataURL(blob)).split(",")[1]});
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = name;
