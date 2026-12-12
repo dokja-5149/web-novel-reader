@@ -199,7 +199,7 @@ async function narration() {
       "<small>Pause and resume at sentence boundaries." +
       (native ? "" : " Browser voices may use online services.") +
       "</small>",
-    "voiceMenu",
+    "voiceMenu",()=>contents(),
   );
   bindVoices(voices);
   if (!native) {

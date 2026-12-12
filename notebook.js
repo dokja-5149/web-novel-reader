@@ -16,7 +16,7 @@ function notebook(category = "") {
     "<h2>Novel journal</h2><p>" +
       esc(current.title) +
       '</p><div class="row"><button id="newEntry">Write entry</button><button id="characters">Characters</button><button id="exportNotes">Export</button></div><label>Find entries<input type="search" id="findNote"></label><div id="entries"></div>',
-    "drawer",
+    "drawer",()=>contents(),
   );
   const entries = current.entries || [];
   $("#newEntry").onclick = () => entryForm({ kind: category || "Thought" });
@@ -70,7 +70,7 @@ function notebook(category = "") {
   $("#findNote").oninput = draw;
   draw();
 }
-function entryForm(item) {
+function entryForm(item,returnTo=()=>notebook()) {
   const entries = (current.entries ??= []);
   const old = entries.indexOf(item);
   popup(
@@ -134,11 +134,12 @@ function entryForm(item) {
         ? '<button type="button" id="removeEntry">Delete</button>'
         : "") +
       "</div></form>",
+    "entryEditor",returnTo,"Journal"
   );
   const done = async () => {
     await saveMeta(current);
     paintRanges();
-    notebook();
+    returnTo();
   };
   if (old >= 0)
     $("#removeEntry").onclick = () => {
@@ -300,6 +301,7 @@ function selectedText() {
     at: anchor(+article.parentElement.dataset.n),
   };
 }
+$("#annotateBack").onclick=()=>{setSelectionMode(false);contents()};
 $("#annotateDone").onclick = () => setSelectionMode(false);
 $("#highlight").onclick = () => {
   const selection = selectedText();
@@ -322,7 +324,7 @@ const glossary = {
 $("#define").onclick = () => {
   const word = selectedText()?.passage.trim().toLowerCase();
   if (!word || word.length > 64) return notify("Select one word first.");
-  popup("<h2>" + esc(word) + '</h2><p id="definition"></p>');
+  popup("<h2>" + esc(word) + '</h2><p id="definition"></p>',"",()=>panel.close(),"Select text");
   const out = $("#definition");
   out.textContent =
     glossary[word] && Object.hasOwn(glossary, word)
@@ -356,7 +358,7 @@ function searchBook() {
     '<h2>Find in book</h2><form id="lookup"><input aria-label="Search text" required value="' +
       esc(searchTerm) +
       '"><button>Search</button></form><div class="row"><button id="earlier">Previous</button><button id="later">Next</button></div><p id="resultsCount"></p><div id="results"></div>',
-    "drawer",
+    "drawer",()=>contents(),
   );
   const count = $("#resultsCount"),
     results = $("#results");

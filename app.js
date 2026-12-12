@@ -12,9 +12,17 @@ function notify(text) {
   $("#toast").hidden = false;
   timer = setTimeout(() => ($("#toast").hidden = true), 3300);
 }
-function popup(html, style = "") {
+function popup(html, style = "", back = null, destination = "Chapters") {
   panel.className = style;
   $("#inside").innerHTML = html;
+  if(back){
+    const button=document.createElement("button");
+    button.id="panelBack";
+    button.innerHTML=icon("back")+"<span>"+esc(destination)+"</span>";
+    button.setAttribute("aria-label","Back to "+destination);
+    button.onclick=back;
+    $("#inside").prepend(button);
+  }
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
   nativeControls();
@@ -24,6 +32,9 @@ panel.addEventListener("close", () => {
   if (current) chromeVisible(true);
 });
 $("#close").onclick = () => panel.close();
+panel.addEventListener("cancel",e=>{
+  if($("#panelBack")){e.preventDefault();$("#panelBack").click()}
+});
 panel.onclick = (e) => {
   if (e.target === panel) {
     const r = panel.getBoundingClientRect();
@@ -196,7 +207,7 @@ function renameBook(book) {
 }
 window.novelumeBack = () => {
   if (panel.open) {
-    panel.close();
+    if($("#panelBack"))$("#panelBack").click();else panel.close();
     return true;
   }
   if (!current && picking) {

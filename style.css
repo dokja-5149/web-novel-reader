@@ -2011,3 +2011,9 @@ dialog .roomRow input[type="checkbox"] {
 .importNames,#fileRooms label{overflow-wrap:anywhere}
 #fileRooms{max-height:32dvh;overflow:auto;padding:0 4px}
 #importBooks select{display:block;width:100%;margin-top:6px}
+#panel #panelBack{display:inline-flex;align-items:center;width:auto;gap:4px;min-height:42px;margin:0 0 10px -6px;padding:4px 8px;border:0;background:none;font-size:14px;color:var(--gold)}
+#panel #panelBack:hover{background:#ffffff0d}
+#panelBack svg{width:16px}
+#selectionTools{display:flex;max-width:98vw;align-items:center}
+#selectionTools button{font-size:14px;padding-inline:10px}
+@media(max-width:360px){#selectionTools button{font-size:13px;padding-inline:7px}}
