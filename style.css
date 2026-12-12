@@ -1521,3 +1521,8 @@ body.annotate #stage article * {
 #shelfTools select,.roomForm select,#editor select{min-width:0;max-width:100%;font:inherit;border:1px solid var(--line);border-radius:24px;background:#0c2930;color:var(--pale);padding:9px 14px;min-height:43px;cursor:pointer}
 #room{color:var(--gold)!important;max-width:min(350px,100%)!important}
 select:focus-visible{outline:3px solid #66e5c3;outline-offset:2px}
+.roomRow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.roomRow .enterRoom{flex:1;background:transparent;border:0;padding:6px 0;min-width:0;overflow-wrap:anywhere;justify-content:flex-start;text-align:left}
+.roomRow small{color:var(--gold)}
+#roomRows{margin:18px 0}
+.roomForm select,#editor #bookRoom{max-width:100%;width:100%}
