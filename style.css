@@ -1131,3 +1131,11 @@ input.edge{width:72px}
 .wood .cover{box-shadow:inset 8px 0 10px #0006,3px -1px #d4b997,6px 2px #28140f,10px 6px 15px #0009}
 .wood .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0006,#fff2 4%,#0004 7%,transparent 11%),linear-gradient(125deg,#fff2,transparent 50%)}
 .wood .rename{bottom:10px}
+#shelf.compact{display:block}
+.compact .item{border-bottom:1px solid var(--line);padding:9px 0;content-visibility:auto;contain-intrinsic-size:auto 96px}
+.compact button.tile{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:17px;align-items:center;padding-right:42px;border-radius:4px}
+.compact .cover{grid-row:1/4;margin:0}
+.compact .cover div{font-size:8px}
+.compact .manage{opacity:1;right:6px;top:6px}
+.compact .rename{bottom:6px}
+@media (hover:none){.tile:hover .cover{transform:none}.manage{opacity:1}}

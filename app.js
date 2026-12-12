@@ -228,6 +228,7 @@ function renderShelf() {
       '</small></button><button class="manage" title="Edit book" aria-label="Edit book">' +
       icon("more") +
       "</button>";
+    if(prefs.view===2){const info=document.createElement("small");info.textContent=(b.status||"Plan to Read")+" · "+(b.opened?new Date(b.opened).toLocaleDateString():"Never opened");item.querySelector(".tile").append(info)}
     item.querySelector(".tile").onclick = () => openBook(b);
     item.querySelector(".manage").onclick = () => edit(b);
     const rename = document.createElement("button");
