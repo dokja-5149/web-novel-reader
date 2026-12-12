@@ -1517,3 +1517,7 @@ body.annotate #stage article * {
     min-height: 40px;
   }
 }
+#shelfTools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+#shelfTools select,.roomForm select,#editor select{min-width:0;max-width:100%;font:inherit;border:1px solid var(--line);border-radius:24px;background:#0c2930;color:var(--pale);padding:9px 14px;min-height:43px;cursor:pointer}
+#room{color:var(--gold)!important;max-width:min(350px,100%)!important}
+select:focus-visible{outline:3px solid #66e5c3;outline-offset:2px}

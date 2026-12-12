@@ -225,7 +225,10 @@ window.novelumeBack = () => {
   return false;
 };
 async function refresh() {
-  library = await listBooks();
+  const [books,names]=await Promise.all([listBooks(),getFile(catalogKey)]);
+  library=books;
+  rooms=roomList(names??starterRooms,books);
+  if(prefs.room && prefs.room!=="*" && !rooms.includes(prefs.room))prefs.room="*";
   ordering = prefs.ordering;
   if (prefs.facet && !library.some((b) => facets(b).includes(prefs.facet))) {
     prefs.facet = "";
@@ -234,16 +237,17 @@ async function refresh() {
   renderShelf();
 }
 function renderShelf() {
+  drawRooms();
   const search = $("#query").value.trim().toLowerCase();
   const books = filterBooks(search);
   $("#groupName").textContent =
     prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
-  $("#count").textContent = library.length;
+  $("#count").textContent = books.length;
   const shelf = $("#shelf");
-  shelf.className = library.length
+  shelf.className = activeBooks().length
     ? ["grid", "grid wood", "grid compact"][prefs.view] || "grid"
     : "empty";
-  if (!library.length) {
+  if (!activeBooks().length) {
     shelf.innerHTML =
       '<div class="drop"><div class="upload">' +
       icon("upload") +

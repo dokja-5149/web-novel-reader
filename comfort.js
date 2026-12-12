@@ -36,6 +36,7 @@ const defaults = {
   rustle: 0,
   numberStyle: "Page and percent",
   facet: "",
+  room:"*",
   view: 0,
   scrollRate: 0,
   transition: "Curl",

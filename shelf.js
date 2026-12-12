@@ -95,7 +95,7 @@ function readMetadata(data, b) {
   for (const k of details) b[k] = data.get(k).trim();
 }
 function filterBooks(search) {
-  const list = library.filter((b) =>
+  const list = activeBooks().filter((b) =>
     [b.title, b.author, b.kind, b.status, ...details.map((k) => b[k])]
       .join(" ")
       .toLowerCase()
@@ -159,7 +159,7 @@ function groups() {
     ]) +
     field("facet", "Organized by", [
       "",
-      ...new Set(library.flatMap(facets).sort()),
+      ...new Set(activeBooks().flatMap(facets).sort()),
     ]) +
     '<button id="bulk">Manage collections</button>'
   );
