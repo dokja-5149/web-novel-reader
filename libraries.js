@@ -23,22 +23,27 @@ function switchRoom(name){
  $("#query").value="";
  savePrefs();renderShelf();
 }
+function roomCounts(){
+ const counts=new Map();
+ for(const b of library)counts.set(b.room||"",(counts.get(b.room||"")||0)+1);
+ return counts;
+}
 function drawRooms(){
   $("#shelfView").value=prefs.view;
   $("#density").hidden=prefs.view!==3;$("#density").value=prefs.density;
  const select=$("#room");
  select.innerHTML=roomOptions(prefs.room,rooms,true);
- const counts=new Map();
- for(const b of library)counts.set(b.room||"",(counts.get(b.room||"")||0)+1);
+ const counts=roomCounts();
  for(const option of select.options)option.textContent+=" · "+(option.value==="*"?library.length:counts.get(option.value)||0);
 }
 $("#room").onchange=e=>switchRoom(e.target.value);
 function manageRooms(){
  popup('<h2>Libraries</h2><form class="roomForm" id="newRoom"><label>New library<input required maxlength="60" placeholder="e.g. Manga" name="name"></label><button class="primary">Create and open</button></form><div id="roomRows"></div>');
+ const counts=roomCounts();
  for(const name of rooms){
    const row=document.createElement("div");
    row.className="roomRow";
-   row.innerHTML='<button class="enterRoom">'+esc(name)+' <small>'+library.filter(b=>b.room===name).length+'</small></button><button class="renameRoom">Rename</button>';
+   row.innerHTML='<button class="enterRoom">'+esc(name)+' <small>'+(counts.get(name)||0)+'</small></button><button class="renameRoom">Rename</button>';
    const box=document.createElement("input");
    box.type="checkbox";box.value=name;box.setAttribute("aria-label","Select "+name);
    box.onchange=updateRoomActions;

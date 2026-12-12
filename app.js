@@ -250,10 +250,12 @@ function renderShelf() {
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
   if(prefs.view===3 && books.length){renderSpines(books);return}
-  shelf.className = activeBooks().length
+  spineBooks=[];
+  const hasBooks=activeBooks().length>0;
+  shelf.className = hasBooks
     ? ["grid", "grid wood", "grid compact"][prefs.view] || "grid"
     : "empty";
-  if (!activeBooks().length) {
+  if (!hasBooks) {
     shelf.innerHTML =
       '<div class="drop"><div class="upload">' +
       icon("upload") +
