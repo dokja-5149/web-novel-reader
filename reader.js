@@ -503,7 +503,12 @@ function contents(showMarks=false) {
     $(host).append(btn);
   }
   if(!chapters.length)row("#sections",current.title,0,1,true);
-  chapters.forEach((c,i)=>row("#sections",c.name,c.at,i+1,c===active));
+  chapters.forEach((c,i)=>{
+    // Markdown markers become spaces that pagination skips between pages.
+    let at=c.at;
+    if(!doc)while(at<sourceText.length&&/\s/.test(sourceText[at]))at++;
+    row("#sections",c.name,at,i+1,c===active);
+  });
   for(const at of [...current.marks].sort((a,b)=>a-b))
     row("#marks",current.labels?.[at]||chapters.findLast(c=>c.at<=at)?.name||"Bookmark",at);
   if(!current.marks.length)$("#marks").innerHTML="<p>Tap the bookmark icon while reading to save your place.</p>";
