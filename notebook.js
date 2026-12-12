@@ -43,6 +43,7 @@ function entryForm(item){
   };
 }
 function chapterTools(){
+  if(!original()){ $("#sections").insertAdjacentHTML("beforebegin",'<button id="annotate">Select text</button>'); $("#annotate").onclick=()=>setSelectionMode(true) }
   $('#sections').insertAdjacentHTML('beforebegin','<div class="row"><button id="journal">Journal</button><button id="chapterEdit">Chapter here</button><button id="nameMark">Name bookmark</button></div>');
   $('#journal').onclick=()=>notebook();
   $('#nameMark').onclick=()=>{
@@ -67,4 +68,71 @@ function rebuildChapters(){
   chapters=[...baseChapters.filter(c=>!custom.some(x=>x.at===c.at)),...custom].sort((a,b)=>a.at-b.at);
 }
 function pageFor(offset){return Math.max(0,starts.findLastIndex(s=>s<=offset))}
-function paintRanges(){}
+let foundRange,spokenRange;
+function paintRanges(){
+  if(!CSS.highlights)return;
+  CSS.highlights.clear();
+  if(!current||original())return;
+  const groups={Amber:[],Rose:[],Mint:[],Blue:[],Search:[],Spoken:[]};
+  const items=(current.entries||[]).filter(x=>Number.isInteger(x.start));
+  if(foundRange)items.push(foundRange);
+  if(spokenRange)items.push(spokenRange);
+  if(!items.length)return;
+  for(const article of all('#stage article')){
+    const from=starts[+article.parentElement.dataset.n],to=from+article.textContent.length;
+    for(const {start,end,color} of items){
+      if(start>=to||end<=from||!Number.isInteger(end)||!Array.isArray(groups[color]))continue;
+      const range=new Range(),walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT);
+      let pos=from,node,started=false;
+      while(node=walker.nextNode()){
+        if(!started&&start<pos+node.length){range.setStart(node,Math.max(0,start-pos));started=true}
+        if(end<=pos+node.length||pos+node.length===to){range.setEnd(node,Math.min(node.length,end-pos));break}
+        pos+=node.length;
+      }
+      if(started)groups[color].push(range);
+    }
+  }
+  for(const [color,ranges] of Object.entries(groups))if(ranges.length)CSS.highlights.set(color,new Highlight(...ranges));
+}
+function setSelectionMode(enabled){
+  selecting=enabled;
+  document.body.classList.toggle('annotate',enabled);
+  $('#selectionTools').hidden=!enabled;
+  getSelection().removeAllRanges();
+  if(enabled){panel.close();chromeVisible(true);notify('Select a passage, then choose Highlight or Define.')}
+  autoScroll();
+}
+function selectedText(){
+  const sel=getSelection();
+  if(!sel.rangeCount||sel.isCollapsed)return;
+  const range=sel.getRangeAt(0);
+  const article=range.startContainer.parentElement.closest('article');
+  if(!article?.contains(range.endContainer))return;
+  const prefix=document.createRange();
+  prefix.selectNodeContents(article);prefix.setEnd(range.startContainer,range.startOffset);
+  const start=starts[+article.parentElement.dataset.n]+prefix.toString().length;
+  return {start,end:start+sel.toString().length,passage:sel.toString(),at:anchor(+article.parentElement.dataset.n)};
+}
+$('#annotateDone').onclick=()=>setSelectionMode(false);
+$('#highlight').onclick=()=>{
+  const selection=selectedText();
+  if(!selection)return notify('Select text within one page first.');
+  setSelectionMode(false);entryForm({...selection,kind:'Highlight'});
+};
+const glossary={prologue:'An introduction before the main story.',epilogue:'A closing section after the main story.',protagonist:'The central character of a story.',antagonist:'A character or force opposing the protagonist.',foreshadowing:'An early hint of events to come.',lore:'Stories and knowledge passed down over time.',realm:'A kingdom or domain.',dusk:'The darker part of evening twilight.',dawn:'The first light of day.',abyss:'A very deep or seemingly bottomless space.'};
+$('#define').onclick=()=>{
+  const word=selectedText()?.passage.trim().toLowerCase();
+  if(!word||word.length>64)return notify('Select one word first.');
+  popup('<h2>'+esc(word)+'</h2><p id="definition"></p>');
+  const out=$('#definition');
+  out.textContent=glossary[word]&&Object.hasOwn(glossary,word)?glossary[word]:'No local definition. Online lookup sends this word to dictionaryapi.dev and needs internet.';
+  if(!Object.hasOwn(glossary,word)){
+    out.insertAdjacentHTML('afterend','<button id="online">Look up online</button>');
+    $('#online').onclick=async()=>{
+      try{
+        const res=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
+        out.textContent=(await res.json())[0]?.meanings[0].definitions[0].definition||'No definition found.';
+      }catch{out.textContent='Dictionary unavailable. Check your connection.'}
+    };
+  }
+};

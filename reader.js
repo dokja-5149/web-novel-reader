@@ -132,6 +132,7 @@ async function openBook(b) {
 }
 async function leave() {
   if(current)saveMeta(current);
+  setSelectionMode(false);foundRange=spokenRange=null;CSS.highlights?.clear();
   endFocus();
   revision++;
   panel.close();
@@ -334,6 +335,7 @@ function drawScroll() {
   updateDock();
 }
 function updateDock() {
+  paintRanges();
   const end = Math.min(total(), index + columns),
     at = anchor(index);
   current.position = at;

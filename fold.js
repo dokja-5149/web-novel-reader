@@ -185,7 +185,7 @@ function turn(dir) {
 let pointer;
 function attachGesture(frame) {
   frame.onpointerdown = (e) => {
-    if (e.button !== 0 || folding) return;
+    if (selecting || e.button !== 0 || folding) return;
     if (!zoomed()) { e.preventDefault(); window.getSelection()?.removeAllRanges(); }
     if (zoomed()) {
       if (e.pointerType === "mouse") {
@@ -210,7 +210,7 @@ function attachGesture(frame) {
     frame.setPointerCapture(e.pointerId);
   };
   frame.ondragstart = (e) => e.preventDefault();
-  frame.oncontextmenu = (e) => { if (!zoomed()) e.preventDefault(); };
+  frame.oncontextmenu = (e) => { if (!selecting && !zoomed()) e.preventDefault(); };
   frame.onpointermove = (e) => {
     if (!pointer || pointer.id !== e.pointerId) return;
     if (pointer.pan) {
