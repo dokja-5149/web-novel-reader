@@ -1111,3 +1111,12 @@ dialog .choice:has(input:disabled) {
 body.native-app, body.native-app * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 body.native-app :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 body.native-app img { -webkit-user-drag: none; }
+#stage {grid-row:2}
+#dock {grid-row:3}
+#reader.quiet.hideToolbar .bar,.quiet.hideGuide #guide,.quiet.hideArrows.hideProgress.hideNumbers #dock { display:none }
+.quiet.hideArrows :is(#prev,#next),.quiet.hideProgress #progress,.quiet.hideNumbers :is(#jump,.paper small:last-child),.quiet.hideTitle #name span:first-child,.quiet.hideChapter :is(#name span:last-child,.paper small:first-child){visibility:hidden}
+dialog select,dialog input[data-pref]:not([type=checkbox]){color:inherit;background:#103039;border:1px solid var(--line);border-radius:10px;padding:9px;max-width:48%;min-width:0}
+dialog input[data-pref][type=number]{width:90px}
+dialog .row{flex-wrap:wrap}
+.native-app button{min-height:42px}
+.native-app .manage{opacity:1}

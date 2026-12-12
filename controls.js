@@ -1,0 +1,58 @@
+const native = window.Capacitor?.isNativePlatform?.() && Capacitor.getPlatform()==="android" ? Capacitor.Plugins.Reading : null;
+let immersive=false, selecting=false, hideTimer;
+function nativeControls(){
+  native?.controls({immersive, awake:!!(current && prefs.awake && !document.hidden),volumeKeys:!!(current && prefs.volumeKeys && !panel.open && !document.hidden)});
+}
+function focusMode(value){
+  immersive=value;
+  nativeControls();
+  chromeVisible(!value);
+}
+function chromeVisible(show){
+  const reader=$("#reader");
+  reader.classList.toggle("quiet",!show);
+  clearTimeout(hideTimer);
+  if(show && prefs.delay && current) hideTimer=setTimeout(()=>{
+    if(current && !panel.open && !selecting) chromeVisible(false);
+  },prefs.delay*1000);
+  if(current) queueLayout();
+}
+function toggleChrome(){chromeVisible($("#reader").classList.contains("quiet"))}
+document.addEventListener("fullscreenchange",()=>focusMode(!!document.fullscreenElement));
+function endFocus(){
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  focusMode(false);
+}
+function turnFeedback(){
+  if(prefs.haptic) native?.feedback();
+}
+function field(key,label,values){
+  const value=prefs[key], type=typeof value;
+  const attrs=' data-pref="'+key+'"';
+  return '<label class="choice"><span>'+esc(label)+'</span>'+(Array.isArray(values)?
+    '<select'+attrs+'>'+values.map(v=>'<option '+(v===value?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':
+    type==='boolean'?'<input type="checkbox"'+attrs+(value?' checked':'')+'>':
+    '<input'+attrs+' type="'+(type==='number'?'number':values||'text')+'" '+(type==='number'?values:'')+' value="'+esc(value)+'">')+'</label>';
+}
+function advanced(){
+  popup('<h2>Reading settings</h2><h4>Layout</h4>'+field('layout','Pages',['Auto','Single','Double'])+
+    '<h4>Focus mode · tap centre to restore</h4>'+field('delay','Hide after seconds (0 off)','min="0" max="600"')+
+    ['Toolbar','Arrows','Progress','Numbers','Title','Chapter','Guide'].map(k=>field('hide'+k,'Hide '+k.toLowerCase())).join('')+
+    (native?'<h4>Android</h4>'+field('volumeKeys','Volume keys turn pages')+field('haptic','Page vibration'):
+    '<h4>Keyboard shortcuts</h4>'+field('nextKey','Next')+field('prevKey','Previous')+field('fullKey','Fullscreen')+field('markKey','Bookmark')),'comfort');
+  for(const el of all('[data-pref]')) el.onchange=()=>{
+    const key=el.dataset.pref;
+    if(!el.checkValidity() || (el.type!=='checkbox'&&!el.value.trim())){advanced();return}
+    prefs[key]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;
+    if(key==='layout')prefs.singlePage=false;
+    applyComfort();
+    if(current) layout();
+  };
+}
+function applyControls(){
+  for(const key of Object.keys(defaults).filter(k=>k.startsWith('hide'))) $("#reader").classList.toggle(key,!!prefs[key]);
+  if(!native && !document.fullscreenEnabled) $("#full").hidden=true;
+}
+stage.addEventListener('click',e=>{
+  if((scrolling()||zoomed()) && !selecting && Math.abs(e.clientX-innerWidth/2)<innerWidth*.15)toggleChrome();
+});

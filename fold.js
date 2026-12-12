@@ -92,7 +92,7 @@ function finishFold() {
   const f = folding;
   cancelAnimationFrame(f.raf);
   folding = null;
-  if (f.commit) index = f.dest;
+  if (f.commit) { index = f.dest; turnFeedback(); }
   drawSpread();
 }
 function beginFold(dir) {
@@ -146,7 +146,7 @@ function turn(dir) {
     return;
   }
   if (prefs.still || zoomed()) {
-    go(index + dir * columns);
+    turnFeedback(); go(index + dir * columns);
     return;
   }
   if (beginFold(dir)) releaseFold();
@@ -208,6 +208,7 @@ function attachGesture(frame) {
     const diff = pointer.x - e.clientX;
     if (folding) releaseFold(folding.t > 0.17 || Math.abs(diff) > 60);
     else if (Math.abs(diff) < 9) {
+      if(Math.abs(pointer.x-innerWidth/2)<Math.min(90,frame.clientWidth*.14)){ pointer=null; toggleChrome();return }
       spark(e);
       turn(pointer.dir);
     } else if (prefs.still) turn(Math.sign(diff));

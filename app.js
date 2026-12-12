@@ -17,7 +17,9 @@ function popup(html, style = "") {
   $("#inside").innerHTML = html;
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
+  nativeControls();
 }
+panel.addEventListener("close",()=>{nativeControls();if(current)chromeVisible(true)});
 $("#close").onclick = () => panel.close();
 panel.onclick = (e) => {
   if (e.target === panel) {
@@ -164,6 +166,8 @@ function renameBook(book) {
 }
 window.novelumeBack = () => {
   if (panel.open) { panel.close(); return true; }
+  if(selecting){setSelectionMode(false);return true}
+  if(immersive){endFocus();return true}
   if (current) { leave(); return true; }
   return false;
 };
@@ -275,6 +279,7 @@ $("#toc").onclick = contents;
 $("#mark").onclick = bookmark;
 $("#type").onclick = appearance;
 $("#full").onclick = async () => {
+  if(native) return focusMode(!immersive);
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
@@ -302,18 +307,19 @@ document.onkeydown = (e) => {
     e.metaKey
   )
     return;
-  if (e.key === "ArrowRight" || e.key === "PageDown") {
+  if (e.key === prefs.nextKey || e.key === "ArrowRight" || e.key === "PageDown") {
     e.preventDefault();
     turn(1);
   }
-  if (e.key === "ArrowLeft" || e.key === "PageUp") {
+  if (e.key === prefs.prevKey || e.key === "ArrowLeft" || e.key === "PageUp") {
     e.preventDefault();
     turn(-1);
   }
   if (e.key === "Home") go(0);
   if (e.key === "End") go(total() - 1);
-  if (e.key === "b") bookmark();
-  if ((e.key === "Escape" || e.key === "Backspace") && !document.fullscreenElement) { e.preventDefault(); leave(); }
+  if (e.key === prefs.markKey) bookmark();
+  if(e.key===prefs.fullKey) $("#full").click();
+  if ((e.key === "Escape" || e.key === "Backspace") && !document.fullscreenElement) { e.preventDefault(); window.novelumeBack(); }
 };
 function queueLayout() {
   clearTimeout(resizeTimer);

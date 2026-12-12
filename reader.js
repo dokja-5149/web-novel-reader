@@ -111,8 +111,10 @@ async function openBook(b) {
   ]);
   if (token !== revision) return;
   await layout(current.position);
+  if(prefs.delay)chromeVisible(true);
 }
 async function leave() {
+  endFocus();
   revision++;
   panel.close();
   if (folding) finishFold();
@@ -137,7 +139,7 @@ function measure() {
   const w = Math.max(50, stage.clientWidth - 14),
     h = Math.max(100, stage.clientHeight - 12),
     r = original() ? ratio : 0.725;
-  columns = scrolling() || zoomed() || prefs.singlePage || w < 740 || w < 1.42 * r * h ? 1 : 2;
+  columns = scrolling() || zoomed() || prefs.singlePage || prefs.layout==="Single" || (prefs.layout!=="Double" && (native ? innerHeight>=innerWidth : w<740 || w<1.42*r*h)) ? 1 : 2;
   pageW = Math.floor(
     scrolling()
       ? Math.min(w, original() ? 910 : 780)
@@ -309,9 +311,10 @@ function updateDock() {
     at = anchor(index);
   current.position = at;
   const chapter = activeChapter();
-  $("#name").textContent =
-    current.title +
-    (chapter && chapter.name !== current.title ? "  ·  " + chapter.name : "");
+  $("#name").replaceChildren();
+  for(const text of [current.title,chapter && chapter.name!==current.title?" · "+chapter.name:""]){
+    const span=document.createElement("span");span.textContent=text;$("#name").append(span);
+  }
   current.percent = Math.round((end / total()) * 100);
 
   const progress = $("#progress");

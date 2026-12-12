@@ -12,7 +12,9 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
-  singlePage: false,
+  singlePage: false, layout:"Auto", delay:0, volumeKeys:false, haptic:false,
+  hideToolbar:true,hideArrows:true,hideProgress:true,hideNumbers:true,hideTitle:true,hideChapter:true,hideGuide:true,
+  nextKey:"d", prevKey:"a", fullKey:"f", markKey:"b",
 };
 let prefs = { ...defaults };
 try {
@@ -44,6 +46,7 @@ let wakeMessage = "";
 let lock = null,
   requesting = false;
 async function wake() {
+  if(native) return nativeControls();
   const wanted = () => prefs.awake && current && !document.hidden;
   if (!wanted()) {
     await lock?.release();
@@ -87,6 +90,7 @@ function savePrefs() {
   }
 }
 function applyComfort() {
+  applyControls();
   for (const k of ["clear", "airy", "contrast", "big", "still"])
     document.body.classList.toggle(k, !!prefs[k]);
   document.body.classList.toggle("static", !prefs.animated);
@@ -99,7 +103,7 @@ function applyComfort() {
 }
 function comfort() {
   popup(
-    "<h2>Comfort</h2>" +
+    '<h2>Comfort</h2><button id="advanced">Reading settings</button>' +
       settings
         .map(
           ([group, key, label, detail]) =>
@@ -118,10 +122,12 @@ function comfort() {
       '<button id="reset">Reset to defaults</button>',
     "comfort",
   );
+  $("#advanced").onclick=advanced;
   for (const el of all("[data-setting]"))
     el.onchange = () => {
       const k = el.dataset.setting;
       prefs[k] = el.checked;
+      if(k==="singlePage")prefs.layout=el.checked?"Single":"Auto";
       if (k === "animated" && el.checked) {
         prefs.still = false;
         $('[data-setting="still"]').checked = false;
@@ -145,7 +151,7 @@ function comfort() {
     keep.previousElementSibling.querySelector("small").textContent =
       "Keep this screen on while reading";
   });
-  if (!navigator.wakeLock) {
+  if (!native && !navigator.wakeLock) {
     keep.disabled = true;
     keep.previousElementSibling.querySelector("small").textContent =
       "Unavailable in this browser";
