@@ -23,6 +23,8 @@ function switchRoom(name){
  savePrefs();renderShelf();
 }
 function drawRooms(){
+  $("#shelfView").value=prefs.view;
+  $("#density").hidden=prefs.view!==3;$("#density").value=prefs.density;
  const select=$("#room");
  select.innerHTML=roomOptions(prefs.room,rooms,true);
  const counts=new Map();

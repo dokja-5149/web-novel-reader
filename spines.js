@@ -22,6 +22,7 @@ function spineInfo(b){
  $("#renameSpine").onclick=()=>renameBook(b);
 }
 function shelfColumns(){
+ if(["4","6","8","10"].includes(prefs.density))return +prefs.density;
  return Math.min(10,Math.max(3,Math.floor(($("#shelf").clientWidth-24)/47)));
 }
 function renderSpines(books){

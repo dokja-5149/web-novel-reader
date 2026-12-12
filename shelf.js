@@ -192,3 +192,7 @@ function bulk() {
     await refresh();
   };
 }
+layouts.forEach((label,i)=>$("#shelfView").add(new Option(label,i)));
+for(const density of ["Auto","4","6","8","10"])$("#density").add(new Option(density==="Auto"?"Auto width":density+" per row",density));
+$("#shelfView").onchange=e=>{prefs.view=+e.target.value;savePrefs();renderShelf()};
+$("#density").onchange=e=>{prefs.density=e.target.value;savePrefs();renderShelf()};

@@ -1556,3 +1556,14 @@ dialog .roomRow input[type=checkbox]{width:23px;height:23px;flex:none;accent-col
 @media(hover:hover){.spineItem:hover{transform:translateY(-6px)}}
 .spineItem:focus-within{z-index:2}
 #inside h2{overflow-wrap:anywhere}
+#shelfTools [hidden]{display:none!important}
+@media(max-width:620px){
+ #shelfTools{gap:7px}
+ #shelfTools select,#shelfTools button{font-size:14px;padding-inline:10px}
+ #shelfTools #room{flex:1 1 52%;max-width:100%!important}
+ #shelfView{flex:1}
+ #shelf.spineCase{margin-inline:-3vw;padding-inline:7px}
+ .spineRow{padding-inline:2px}
+ .spineRow:after{left:-6px;right:-6px}
+ .spineCase[data-cols="10"] .spineTitle{font-size:13px}
+}

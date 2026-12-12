@@ -37,6 +37,7 @@ const defaults = {
   numberStyle: "Page and percent",
   facet: "",
   room:"*",
+  density:"Auto",
   view: 0,
   scrollRate: 0,
   transition: "Curl",
