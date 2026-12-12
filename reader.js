@@ -86,7 +86,17 @@ async function openBook(b) {
     const view = (await loaded.getPage(1)).getViewport({ scale: 1 });
     ratio = Math.max(0.42, Math.min(2, view.width / view.height));
     data = { toc: await outline(loaded), text: "" };
-    b.reflow = false;
+    if(b.reflow){
+      const parts=[];
+      let length=0;
+      const offsets=[];
+      for(let i=0;i<loaded.numPages;i++){
+        if(token!==revision){loaded.destroy();return}
+        const part=(await extractPage(loaded,i)||"No selectable text on this page. Choose Original PDF to see the image.")+"\n\n";
+        offsets.push(length);parts.push(part);length+=part.length;
+      }
+      data.text=parts.join("");pdfOffsets=offsets;pdfText=data.text;
+    }
   } else
     data =
       b.kind === "epub"
@@ -118,6 +128,7 @@ async function openBook(b) {
   if(prefs.delay)chromeVisible(true);
 }
 async function leave() {
+  if(current)saveMeta(current);
   endFocus();
   revision++;
   panel.close();
@@ -241,12 +252,15 @@ async function layout(at = current?.position || 0) {
   measure();
   if (!original()) paginate();
   index = within(locationIndex(at));
+  if(doc && !original() && current.textOffset!=null && pdfOffsets[at]<=current.textOffset && (pdfOffsets[at+1]??Infinity)>current.textOffset)
+    index=within(starts.findLastIndex(v=>v<=current.textOffset));
   if (columns === 2) index -= index % 2;
   $("#bookMode").classList.toggle("active", !scrolling());
   $("#scrollMode").classList.toggle("active", scrolling());
   $("#guide").hidden = !(scrolling() && prefs.guide);
   if (scrolling()) drawScroll();
   else drawSpread();
+  autoScroll();
 }
 function drawSpread() {
   const frame = document.createElement("div");
@@ -271,6 +285,7 @@ function drawSpread() {
       if (n >= 0 && n < total()) pdfImage(n, width).catch(() => {});
   }
 }
+let scrollSave;
 function drawScroll() {
   const stack = document.createElement("div");
   stack.className = "stack";
@@ -290,7 +305,7 @@ function drawScroll() {
     if (original()) observer.observe(el);
   }
   stage.append(stack);
-  stage.scrollTop = index * (pageH + 12);
+  stage.scrollTop = (index+(current.scrollOffset||0)) * (pageH + 12);
   stage.onscroll = () => {
     const bottom =
       stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2;
@@ -303,6 +318,10 @@ function drawScroll() {
               (pageH + 12),
           ),
         );
+    current.scrollOffset=stage.scrollTop/(pageH+12)-next;
+    clearTimeout(scrollSave);
+    const target=current;
+    scrollSave=setTimeout(()=>{if(target===current)saveMeta(target)},300);
     if (next !== index) {
       index = next;
       updateDock();
@@ -314,6 +333,7 @@ function updateDock() {
   const end = Math.min(total(), index + columns),
     at = anchor(index);
   current.position = at;
+  if(!original())current.textOffset=starts[index];
   const chapter = activeChapter();
   $("#name").replaceChildren();
   for(const text of [current.title,chapter && chapter.name!==current.title?" · "+chapter.name:""]){
@@ -345,6 +365,7 @@ function go(n) {
   if (folding) finishFold();
   index = within(n);
   if (columns === 2) index -= index % 2;
+  current.scrollOffset=0;
   if (scrolling()) {
     stage.scrollTop = index * (pageH + 12);
     updateDock();

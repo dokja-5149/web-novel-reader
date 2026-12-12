@@ -36,6 +36,7 @@ function field(key,label,values){
 }
 function advanced(){
   popup('<h2>Reading settings</h2><h4>Layout</h4>'+field('darkPDF','Invert PDF pages including images')+field('layout','Pages',['Auto','Single','Double'])+
+    field('scrollRate','Auto-scroll px/s (0 off)','min="0" max="200"')+
     '<h4>Page animations</h4>'+field('transition','Turn',['Curl','Horizontal','Vertical','Fade','Instant'])+field('speed','Duration (ms)','min="130" max="2000"')+
     '<h4>Focus mode · tap centre to restore</h4>'+field('delay','Hide after seconds (0 off)','min="0" max="600"')+
     ['Toolbar','Arrows','Progress','Numbers','Title','Chapter','Guide'].map(k=>field('hide'+k,'Hide '+k.toLowerCase())).join('')+
@@ -58,3 +59,19 @@ function applyControls(){
 stage.addEventListener('click',e=>{
   if((scrolling()||zoomed()) && !selecting && Math.abs(e.clientX-innerWidth/2)<innerWidth*.15)toggleChrome();
 });
+let autoFrame;
+function autoScroll(){
+  cancelAnimationFrame(autoFrame);
+  if(!current || !scrolling() || !prefs.scrollRate || document.hidden || panel.open || selecting)return;
+  let last=performance.now(),carry=0;
+  function step(now){
+    if(!current||!scrolling()||panel.open||document.hidden||selecting)return;
+    carry+=prefs.scrollRate*Math.min(80,now-last)/1000;
+    last=now;
+    if(carry>=1){stage.scrollTop+=Math.floor(carry);carry%=1}
+    if(stage.scrollTop+stage.clientHeight<stage.scrollHeight-1)autoFrame=requestAnimationFrame(step);
+  }
+  autoFrame=requestAnimationFrame(step);
+}
+panel.addEventListener('close',autoScroll);
+document.addEventListener('visibilitychange',autoScroll);

@@ -12,6 +12,7 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
+  scrollRate:0,
   transition:"Curl",speed:620,
   darkPDF:false,
   singlePage: false, layout:"Auto", delay:0, volumeKeys:false, haptic:false,
