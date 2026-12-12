@@ -234,7 +234,7 @@ async function refresh() {
   rooms=roomList(names??starterRooms,books);
   if(prefs.room && prefs.room!=="*" && !rooms.includes(prefs.room))prefs.room="*";
   ordering = prefs.ordering;
-  if (prefs.facet && !library.some((b) => facets(b).includes(prefs.facet))) {
+  if (prefs.facet && !activeBooks().some((b) => facets(b).includes(prefs.facet))) {
     prefs.facet = "";
     savePrefs();
   }

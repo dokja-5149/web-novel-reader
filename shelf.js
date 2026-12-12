@@ -96,7 +96,7 @@ function readMetadata(data, b) {
 }
 function filterBooks(search) {
   const list = activeBooks().filter((b) =>
-    [b.title, b.author, b.kind, b.status, ...details.map((k) => b[k])]
+    [b.title, b.author, b.kind, b.status, b.room, ...details.map((k) => b[k])]
       .join(" ")
       .toLowerCase()
       .includes(search),
@@ -165,9 +165,10 @@ function groups() {
   );
 }
 function bulk() {
+  const scope=filterBooks($("#query").value.trim().toLowerCase());
   popup(
     '<h2>Move to collection</h2><label>Collection (empty removes)<input id="collection"></label><button id="move">Apply to selected</button>' +
-      library
+      scope
         .map(
           (b, i) =>
             '<label class="choice">' +
@@ -181,13 +182,9 @@ function bulk() {
         .join(""),
   );
   $("#move").onclick = async () => {
-    const books = all("[data-book]:checked").map((el) => ({
-      ...library[el.dataset.book],
-      collection: $("#collection").value.trim(),
-    }));
-    await transaction(["books"], (store) => {
-      for (const b of books) store.put(b, b.id);
-    });
+    const ids=all("[data-book]:checked").map(el=>scope[el.dataset.book].id);
+    const collection=$("#collection").value.trim();
+    await editSelected(ids,b=>b.collection=collection);
     panel.close();
     await refresh();
   };
