@@ -1782,3 +1782,25 @@ dialog .roomRow input[type="checkbox"] {
 .shelfMenu details[open]{padding-bottom:12px}
 .shelfMenu details .row{gap:6px}
 @media(max-width:400px){.shelfMenu{padding:20px 16px}.shelfCommands button{font-size:13px}}
+.contentsDrawer{width:min(410px,96vw);padding:22px 18px}
+.contentsDrawer h2{margin-bottom:20px}
+#bookTools{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px}
+#bookTools button,.tocSwitch button,.tocAction button,#panel .tocEntry{
+ margin:0;justify-content:center;padding:0;border:none;background:none;border-radius:8px;
+}
+#bookTools button{flex-direction:column;gap:6px;font-size:13px;min-height:67px;text-align:center}
+#bookTools svg{width:35px;height:35px;padding:7px;border-radius:12px;color:var(--tint);background:color-mix(in srgb,var(--tint) 12%,transparent)}
+#narrate{--tint:#ffda93}#searchBook{--tint:#7cdecf}#journal{--tint:#ceb6ff}#annotate{--tint:#ffb9a9}
+.contentsDrawer .tocTime{text-align:center;font-size:13px;margin:10px 0;color:var(--sub)}
+.tocSwitch{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:13px}
+.tocSwitch button{border-radius:0;border-bottom:2px solid transparent;color:var(--sub);font-size:15px;min-height:46px;gap:6px}
+.tocSwitch button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.tocSwitch svg,.tocAction svg,.tocNumber svg{width:16px;height:16px}
+.tocAction{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.tocAction button{color:#88ddcf;gap:5px;font-size:14px;width:auto;padding:0 6px}
+#panel .tocEntry{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;min-height:49px;padding:9px 8px;border-bottom:1px solid var(--line);border-radius:0;line-height:1.35}
+.tocNumber{font-size:13px;color:var(--sub);text-align:center}
+#panel .tocEntry[aria-current]{background:#ffdc9810;border-radius:9px;color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+#panel .tocEntry small{font-size:13px;white-space:nowrap}
+#panel.contentsDrawer button:hover:not(#close){background-color:#ffffff0b}
+@media(max-width:370px){.contentsDrawer{padding-inline:12px}#bookTools button{font-size:12px}.tocSwitch button{font-size:14px}}

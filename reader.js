@@ -472,31 +472,41 @@ function bookmark() {
   notify(p >= 0 ? "Bookmark removed" : "Page bookmarked");
   updateDock();
 }
-function contents() {
-  popup(
-    '<h2>Chapters</h2><div id="sections"></div><h3>Bookmarks</h3><div id="marks"></div>',
-    "drawer",
-  );
+function contents(showMarks=false) {
+  popup(`<h2>Chapters</h2>
+    <div id="bookTools"></div>
+    ${readingTime()}
+    <div class="tocSwitch">
+      <button id="showChapters" aria-controls="sections">${icon("list")} Chapters</button>
+      <button id="showMarks" aria-controls="marks">${icon("mark")} Bookmarks</button>
+    </div>
+    <div id="chapterList"><div class="tocAction"><small>${chapters.length?chapters.length+" chapters":"Book start"}</small><button id="chapterEdit">${icon("plus")} Chapter here</button></div><div id="sections"></div></div>
+    <div id="bookmarkList"><div class="tocAction"><small>${current.marks.length} saved</small><button id="nameMark">${icon("pen")} Name bookmark</button></div><div id="marks"></div></div>`,
+    "drawer contentsDrawer");
+  const selectList=marks=>{
+    $("#chapterList").hidden=marks;
+    $("#bookmarkList").hidden=!marks;
+    $("#showChapters").setAttribute("aria-pressed",String(!marks));
+    $("#showMarks").setAttribute("aria-pressed",String(marks));
+  };
+  $("#showChapters").onclick=()=>selectList(false);
+  $("#showMarks").onclick=()=>selectList(true);
+  selectList(showMarks===true);
   chapterTools();
-  function row(host, label, at) {
-    const btn = document.createElement("button");
-    btn.textContent = label;
-    btn.onclick = () => {
-      panel.close();
-      jumpTo(at);
-    };
+  const active=activeChapter();
+  function row(host,label,at,number,isCurrent=false){
+    const btn=document.createElement("button");
+    btn.className="tocEntry";
+    if(isCurrent)btn.setAttribute("aria-current","location");
+    btn.innerHTML='<span class="tocNumber">'+(number||icon("mark"))+'</span><span>'+esc(label)+'</span><small>p. '+(locationIndex(at)+1)+'</small>';
+    btn.onclick=()=>{panel.close();jumpTo(at)};
     $(host).append(btn);
   }
-  if (!chapters.length) row("#sections", current.title, 0);
-  for (const c of chapters) row("#sections", c.name, c.at);
-  for (const at of [...current.marks].sort((a, b) => a - b))
-    row(
-      "#marks",
-      (current.labels?.[at] || "") + " · Page " + (locationIndex(at) + 1),
-      at,
-    );
-  if (!current.marks.length)
-    $("#marks").textContent = "Use the bookmark icon to save your place.";
+  if(!chapters.length)row("#sections",current.title,0,1,true);
+  chapters.forEach((c,i)=>row("#sections",c.name,c.at,i+1,c===active));
+  for(const at of [...current.marks].sort((a,b)=>a-b))
+    row("#marks",current.labels?.[at]||chapters.findLast(c=>c.at<=at)?.name||"Bookmark",at);
+  if(!current.marks.length)$("#marks").innerHTML="<p>Tap the bookmark icon while reading to save your place.</p>";
 }
 function jumpMenu() {
   popup(

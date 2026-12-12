@@ -160,30 +160,17 @@ function entryForm(item) {
   };
 }
 function chapterTools() {
-  if (native || window.speechSynthesis) {
-    $("#sections").insertAdjacentHTML(
-      "beforebegin",
-      '<button id="narrate">Read aloud</button>',
-    );
-    $("#narrate").onclick = narration;
+  function tool(id,symbol,label,action){
+    const button=document.createElement("button");
+    button.id=id;
+    button.innerHTML=icon(symbol)+"<span>"+label+"</span>";
+    button.onclick=action;
+    $("#bookTools").append(button);
   }
-  $("#sections").insertAdjacentHTML(
-    "beforebegin",
-    readingTime() + '<button id="searchBook">Find in book</button>',
-  );
-  $("#searchBook").onclick = searchBook;
-  if (!original()) {
-    $("#sections").insertAdjacentHTML(
-      "beforebegin",
-      '<button id="annotate">Select text</button>',
-    );
-    $("#annotate").onclick = () => setSelectionMode(true);
-  }
-  $("#sections").insertAdjacentHTML(
-    "beforebegin",
-    '<div class="row"><button id="journal">Journal</button><button id="chapterEdit">Chapter here</button><button id="nameMark">Name bookmark</button></div>',
-  );
-  $("#journal").onclick = () => notebook();
+  if(native||window.speechSynthesis)tool("narrate","audio","Read aloud",narration);
+  tool("searchBook","search","Find",searchBook);
+  tool("journal","journal","Journal",()=>notebook());
+  if(!original())tool("annotate","highlight","Select text",()=>setSelectionMode(true));
   $("#nameMark").onclick = () => {
     const at = current.position,
       labels = (current.labels ??= {});
@@ -195,7 +182,7 @@ function chapterTools() {
     labels[at] = name;
     if (!current.marks.includes(at)) current.marks.push(at);
     updateDock();
-    contents();
+    contents(true);
   };
   $("#chapterEdit").onclick = () => {
     const at = current.position,
@@ -447,9 +434,9 @@ function readingTime() {
     end = next ? (doc ? pdfOffsets[next.at] : next.at) : sourceText.length;
   return original()
     ? ""
-    : "<p>About " +
+    : '<p class="tocTime">' +
         minutes(sourceText.slice(from, end)) +
         " min in chapter · " +
         minutes(sourceText.slice(from)) +
-        " min left at 220 words/min</p>";
+        " min in book</p>";
 }

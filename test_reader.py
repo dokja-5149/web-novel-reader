@@ -81,6 +81,7 @@ def test_reader(page, folder):
     click("#close")
     assert value("prefs.size===18 && prefs.mode==='book'")
     click("#toc")
+    click("#showMarks")
     click("#marks button")
     assert value("index===2")
     click("#back")
