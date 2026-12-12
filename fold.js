@@ -101,6 +101,20 @@ function beginFold(dir) {
   if (dest < 0 || dest >= total()) return false;
   const frame = $("#spread");
   if (!frame) return false;
+  if (prefs.transition!=="Curl") {
+    const incoming=document.createElement("div");
+    incoming.className="incoming";
+    for(let i=0;i<columns;i++)incoming.append(pageNode(dest+i,i));
+    frame.append(incoming);
+    frame.style.overflow="hidden";
+    folding={dest,dir,t:0,commit:false,draw(t){
+      if(prefs.transition==="Fade")incoming.style.opacity=t;
+      else incoming.style.transform="translate"+(prefs.transition==="Vertical"?"Y":"X")+"("+dir*100*(1-t)+"%)";
+    }};
+    folding.draw(0);
+    waitForSheets(frame);
+    return true;
+  }
   const old = [...frame.children],
     to = dir > 0 ? columns - 1 : 0;
   const front = old[to];
@@ -115,16 +129,33 @@ function beginFold(dir) {
     draw: paperFold(frame, dir, columns === 1, front, reverse),
   };
   folding.draw(0.0001);
+  waitForSheets(frame);
   return true;
+}
+function waitForSheets(frame){
+  const f=folding;
+  const sheets=[...frame.querySelectorAll(".facsimile")];
+  if(!sheets.some(el=>!el.querySelector("canvas")))return;
+  const draw=f.draw;
+  f.draw=()=>{};
+  const cover=document.createElement("div");
+  cover.className="incoming";
+  for(let i=0;i<columns;i++)cover.append(pageNode(index+i,i));
+  frame.append(cover);
+  f.ready=Promise.all(sheets.map(el=>el.ready)).then(()=>{
+    cover.remove();f.draw=draw;f.ready=null;
+    if(folding===f)draw(f.t);
+  });
 }
 function releaseFold(commit = true) {
   const f = folding;
   if (!f) return;
   f.commit = commit;
+  if(f.ready){f.ready.then(()=>{if(folding===f)releaseFold(commit)});return}
   let started;
   const start = f.t,
     end = commit ? 1 : 0;
-  const duration = Math.max(130, 620 * Math.abs(end - start));
+  const duration = Math.max(130, prefs.speed * Math.abs(end - start));
   function tick(now) {
     if (folding !== f) return;
     started ??= now;
@@ -145,7 +176,7 @@ function turn(dir) {
     });
     return;
   }
-  if (prefs.still || zoomed()) {
+  if (prefs.still || prefs.transition==="Instant" || zoomed()) {
     turnFeedback(); go(index + dir * columns);
     return;
   }
@@ -189,7 +220,7 @@ function attachGesture(frame) {
       );
       return;
     }
-    if (prefs.still) return;
+    if (prefs.still || prefs.transition==="Instant") return;
     const delta = pointer.x - e.clientX;
     if (!folding && Math.abs(delta) > 8) beginFold(Math.sign(delta));
     if (!folding || folding.raf) return;
@@ -211,7 +242,7 @@ function attachGesture(frame) {
       if(Math.abs(pointer.x-innerWidth/2)<Math.min(90,frame.clientWidth*.14)){ pointer=null; toggleChrome();return }
       spark(e);
       turn(pointer.dir);
-    } else if (prefs.still) turn(Math.sign(diff));
+    } else if (prefs.still || prefs.transition==="Instant") turn(Math.sign(diff));
     pointer = null;
   };
   frame.onpointercancel = () => {

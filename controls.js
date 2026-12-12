@@ -36,6 +36,7 @@ function field(key,label,values){
 }
 function advanced(){
   popup('<h2>Reading settings</h2><h4>Layout</h4>'+field('darkPDF','Invert PDF pages including images')+field('layout','Pages',['Auto','Single','Double'])+
+    '<h4>Page animations</h4>'+field('transition','Turn',['Curl','Horizontal','Vertical','Fade','Instant'])+field('speed','Duration (ms)','min="130" max="2000"')+
     '<h4>Focus mode · tap centre to restore</h4>'+field('delay','Hide after seconds (0 off)','min="0" max="600"')+
     ['Toolbar','Arrows','Progress','Numbers','Title','Chapter','Guide'].map(k=>field('hide'+k,'Hide '+k.toLowerCase())).join('')+
     (native?'<h4>Android</h4>'+field('volumeKeys','Volume keys turn pages')+field('haptic','Page vibration'):

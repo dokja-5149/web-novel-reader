@@ -45,6 +45,7 @@ function pdfImage(n, width) {
   if (!canvases.has(key)) {
     if (canvases.size >= (native ? 5 : 8)) canvases.delete(canvases.keys().next().value);
     const task=pdfCanvas(doc,n,width);
+    task.then(bitmap=>task.bitmap=bitmap,()=>{});
     canvases.set(key,task);
     task.catch(()=>{if(canvases.get(key)===task)canvases.delete(key)});
   }
@@ -59,8 +60,9 @@ async function paint(page, n) {
       Math.ceil(pageW * Math.max(2, devicePixelRatio)),
     );
     const source=doc;
-    const bitmap = await pdfImage(n, width);
-    if(source!==doc || !page.isConnected || page.dataset.offscreen) return;
+    const task=pdfImage(n,width);
+    const bitmap=task.bitmap || await task;
+    if(source!==doc || page.dataset.offscreen) return;
     const canvas = document.createElement("canvas");
     blit(bitmap,canvas,margins(n));
     canvas.style.aspectRatio = bitmap.width + " / " + bitmap.height;
@@ -176,7 +178,7 @@ function pageNode(n, side) {
   if (n >= total()) return el;
   if (original()) {
     el.classList.add("facsimile");
-    if (!scrolling()) paint(el, n);
+    if (!scrolling()) el.ready=paint(el, n);
   } else
     textBlock(el, n).textContent = sourceText
       .slice(starts[n], starts[n + 1])

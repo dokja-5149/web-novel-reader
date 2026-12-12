@@ -1124,3 +1124,4 @@ dialog .row{flex-wrap:wrap}
 input.edge{width:72px}
 .turn .reverse.facsimile {background:transparent}
 .darkPDF .facsimile canvas{filter:invert(1) hue-rotate(180deg)}
+.incoming{position:absolute;inset:0;display:flex;z-index:10;background:#061b20}
