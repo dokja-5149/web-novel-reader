@@ -77,7 +77,11 @@ function syncDialog() {
       if (remote.novelume !== 1 || !Array.isArray(remote.entries))
         throw Error("Unknown remote format");
       const additions = [];
-      if(Array.isArray(remote.libraries))local.libraries=roomList([...local.libraries,...remote.libraries],[]);
+      if (Array.isArray(remote.libraries))
+        local.libraries = roomList(
+          [...local.libraries, ...remote.libraries],
+          [],
+        );
       for (const other of remote.entries) {
         const i = local.entries.findIndex(
           (b) => b.meta.id === other.meta.id || b.file === other.file,

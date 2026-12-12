@@ -1,4 +1,9 @@
-const layouts = ["Classic Grid", "Realistic Bookshelf", "Compact List","Spine Shelf"];
+const layouts = [
+  "Classic Grid",
+  "Realistic Bookshelf",
+  "Compact List",
+  "Spine Shelf",
+];
 function libraryViews() {
   return (
     '<h4>Library view</h4><div class="row">' +
@@ -165,7 +170,7 @@ function groups() {
   );
 }
 function bulk() {
-  const scope=filterBooks($("#query").value.trim().toLowerCase());
+  const scope = filterBooks($("#query").value.trim().toLowerCase());
   popup(
     '<h2>Move to collection</h2><label>Collection (empty removes)<input id="collection"></label><button id="move">Apply to selected</button>' +
       scope
@@ -182,14 +187,30 @@ function bulk() {
         .join(""),
   );
   $("#move").onclick = async () => {
-    const ids=all("[data-book]:checked").map(el=>scope[el.dataset.book].id);
-    const collection=$("#collection").value.trim();
-    await editSelected(ids,b=>b.collection=collection);
+    const ids = all("[data-book]:checked").map(
+      (el) => scope[el.dataset.book].id,
+    );
+    const collection = $("#collection").value.trim();
+    await editSelected(ids, (b) => (b.collection = collection));
     panel.close();
     await refresh();
   };
 }
-layouts.forEach((label,i)=>$("#shelfView").add(new Option(label,i)));
-for(const density of ["Auto","4","6","8","10"])$("#density").add(new Option(density==="Auto"?"Auto width":density+" per row",density));
-$("#shelfView").onchange=e=>{prefs.view=+e.target.value;savePrefs();renderShelf()};
-$("#density").onchange=e=>{prefs.density=e.target.value;savePrefs();renderShelf()};
+layouts.forEach((label, i) => $("#shelfView").add(new Option(label, i)));
+for (const density of ["Auto", "4", "6", "8", "10"])
+  $("#density").add(
+    new Option(
+      density === "Auto" ? "Auto width" : density + " per row",
+      density,
+    ),
+  );
+$("#shelfView").onchange = (e) => {
+  prefs.view = +e.target.value;
+  savePrefs();
+  renderShelf();
+};
+$("#density").onchange = (e) => {
+  prefs.density = e.target.value;
+  savePrefs();
+  renderShelf();
+};

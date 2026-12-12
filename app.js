@@ -116,7 +116,7 @@ function menu() {
 }
 async function edit(old = null) {
   const b = old ? structuredClone(old) : newBook("", "story");
-  if(!old)b.room=prefs.room==="*"?"":prefs.room;
+  if (!old) b.room = prefs.room === "*" ? "" : prefs.room;
   const story = b.kind === "story",
     originalFile = old ? await getFile(b.id) : null;
   popup(
@@ -127,7 +127,9 @@ async function edit(old = null) {
       '"></label><label>Author<input name="author" value="' +
       esc(b.author) +
       '"></label><label>Cover image<input type="file" accept="image/*" name="art"></label>' +
-      '<label>Library<select id="bookRoom" name="room">'+roomOptions(b.room||"")+'</select></label>'+
+      '<label>Library<select id="bookRoom" name="room">' +
+      roomOptions(b.room || "") +
+      "</select></label>" +
       metadataForm(b) +
       (story
         ? '<label>Story<small>Start a chapter with # followed by a space and a title.</small><textarea required name="text" placeholder="# Chapter One">' +
@@ -152,7 +154,7 @@ async function edit(old = null) {
     const data = new FormData(e.target);
     b.title = data.get("title").trim();
     readMetadata(data, b);
-    b.room=data.get("room");
+    b.room = data.get("room");
     b.author = data.get("author").trim();
     if (!b.title || (story && !data.get("text").trim())) {
       alert("Please fill in the title and story.");
@@ -213,7 +215,10 @@ window.novelumeBack = () => {
     panel.close();
     return true;
   }
-  if(!current&&picking){setPicking(false);return true;}
+  if (!current && picking) {
+    setPicking(false);
+    return true;
+  }
   if (selecting) {
     setSelectionMode(false);
     return true;
@@ -229,12 +234,16 @@ window.novelumeBack = () => {
   return false;
 };
 async function refresh() {
-  const [books,names]=await Promise.all([listBooks(),getFile(catalogKey)]);
-  library=books;
-  rooms=roomList(names??starterRooms,books);
-  if(prefs.room && prefs.room!=="*" && !rooms.includes(prefs.room))prefs.room="*";
+  const [books, names] = await Promise.all([listBooks(), getFile(catalogKey)]);
+  library = books;
+  rooms = roomList(names ?? starterRooms, books);
+  if (prefs.room && prefs.room !== "*" && !rooms.includes(prefs.room))
+    prefs.room = "*";
   ordering = prefs.ordering;
-  if (prefs.facet && !activeBooks().some((b) => facets(b).includes(prefs.facet))) {
+  if (
+    prefs.facet &&
+    !activeBooks().some((b) => facets(b).includes(prefs.facet))
+  ) {
     prefs.facet = "";
     savePrefs();
   }
@@ -249,9 +258,12 @@ function renderShelf() {
     prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
-  if(prefs.view===3 && books.length){renderSpines(books);return}
-  spineBooks=[];
-  const hasBooks=activeBooks().length>0;
+  if (prefs.view === 3 && books.length) {
+    renderSpines(books);
+    return;
+  }
+  spineBooks = [];
+  const hasBooks = activeBooks().length > 0;
   shelf.className = hasBooks
     ? ["grid", "grid wood", "grid compact"][prefs.view] || "grid"
     : "empty";
@@ -304,7 +316,7 @@ function renderShelf() {
         (b.opened ? new Date(b.opened).toLocaleDateString() : "Never opened");
       item.querySelector(".tile").append(info);
     }
-    bindTile(item,b);
+    bindTile(item, b);
     item.querySelector(".manage").onclick = () => edit(b);
     const rename = document.createElement("button");
     rename.className = "rename";
