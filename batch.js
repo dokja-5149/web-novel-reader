@@ -49,8 +49,9 @@ document.addEventListener("keydown",e=>{
  }
 });
 // Read each record in the same transaction as the write to retain recent progress.
-async function editSelected(ids,apply){
- await transaction(["books"],store=>{
+async function editSelected(ids,apply,newName){
+ await transaction(["books","files"],(store,files)=>{
+  if(newName){const catalog=files.get(catalogKey);catalog.onsuccess=()=>files.put(roomList([...(catalog.result??rooms),newName],[]),catalogKey)}
   for(const id of ids){
    const request=store.get(id);
    request.onsuccess=()=>{
@@ -83,5 +84,20 @@ $("#batchEdit").onclick=()=>{
      else if(data.get("collection").trim())b.collection=data.get("collection").trim();
    });
    await finishBatch(ids.length+" books updated");
+ };
+};
+$("#batchMove").onclick=()=>{
+ const ids=[...picked];
+ const targets=rooms.filter(r=>r!==prefs.room);
+ popup('<h2>Move '+ids.length+' books</h2><form id="moveBooks" class="roomForm"><label>Destination<select name="dest">'+roomOptions(targets[0]||"",targets)+'</select></label><label>Or create a library<input name="newName" maxlength="60" placeholder="New library name"></label><p>Bookmarks, notes and progress move with each book.</p><button class="primary">Move books</button></form>');
+ $("#moveBooks").onsubmit=async e=>{
+   e.preventDefault();
+   const data=new FormData(e.target);
+   const name=data.get("newName").trim();
+   if(name&&(!validRoom(name)||rooms.some(r=>r.toLowerCase()===name.toLowerCase())))return notify("Choose a different name or select an existing library.");
+   const dest=name||data.get("dest");
+   await editSelected(ids,b=>b.room=dest,name);
+   await finishBatch(ids.length+" books moved to "+(dest||"Unassigned"));
+   switchRoom(dest);
  };
 };
