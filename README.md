@@ -39,3 +39,7 @@ python test_reader.py
 ```
 
 The test uses a temporary browser profile and generated documents. Set CHROMIUM to a local Chromium executable if needed. Third-party licenses are included in the generated HTML.
+
+## Android app
+
+Download `Novelume.apk` from [Releases](https://github.com/dokja-5149/web-novel-reader/releases) after a successful Android workflow. The APK bundles the offline reader and uses native window insets for system bars and display cutouts. Browser and Android libraries are separate; use Export library and Restore library to transfer books. Back up before replacing a debug APK, since build signing keys may differ.
