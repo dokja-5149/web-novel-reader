@@ -114,6 +114,7 @@ def test_reader(page, folder):
     assert value("document.documentElement.scrollWidth<=innerWidth")
     click("#back")
     click("#sort")
+    click("summary:has-text('Backup')")
     with page.expect_download() as dl:
         click("#backup")
     backup = folder / "copy.json"
@@ -121,7 +122,11 @@ def test_reader(page, folder):
     click("#close")
     page.set_input_files("#import", backup)
     page.wait_for_function("library.length===6")
-    page.locator(".manage").first.click()
+    click("#sort")
+    click("#selectBooks")
+    page.locator(".tile").first.click()
+    click("#singleDetails")
+    click("#editSpine")
     click("#delete")
     page.wait_for_function("library.length===5")
     assert not errors, errors
