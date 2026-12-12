@@ -1,0 +1,27 @@
+# Novelume change history
+
+## 2.0.1 · Android code 3
+
+- Added direct folder, collection, series, genre and category filters, settings navigation and page counter formats. Reject duplicate shortcut assignments.
+- Check same-sized legacy imports and process new duplicate fingerprints in 4 MiB chunks. Discard superseded PDF loads. Limit zoom prefetching and avoid redundant repagination when closing a dialog.
+- Validate numeric preferences on restore. Keep Android volume control available in annotation mode.
+- Added touch layout and back-order tests, a legacy database fixture, extended metadata restores and conditional write conflict tests.
+- Updated installation and signing guidance. No public host or sync service is bundled.
+
+## 2.0.0 · Android code 2
+
+- Preserved the existing Classic Grid, launcher asset, IndexedDB v1 stores and application ID. Added a wooden shelf and compact rows with lazy covers. Added statuses, metadata, reading filters, bulk collection edits and digest-based duplicate detection.
+- Added automatic, single and double layouts alongside continuous scroll. The existing fold engine can wait for PDF bitmaps. Added horizontal and vertical slides, fade, instant turns, timing, sound, auto-scroll and focus controls.
+- Split Android immersive system bars from browser fullscreen. Added an Android Capacitor plugin for screen wake, volume keys, haptics, offline speech and save-as. Existing file inputs invoke the WebView picker. Added Ctrl-wheel and pinch PDF scaling.
+- Added font import, spacing and margin controls, custom colours, darker themes, per-book preferences, PDF inversion, detected and manual crop previews, and reflow resume.
+- Added search snippets, annotations, labelled bookmarks, manual chapter headings, character records, journal search and export, word definitions, and sentence-by-sentence narration.
+- Added optional generated atmospheres and audio, local calendar history, named constellations, expanded JSON restore and an encrypted snapshot transport. Release workflow verifies the APK and checks both published files.
+
+## Limits and manual QA
+
+- Use a real Android device to check OS insets, gesture navigation, interrupting a turn, the system picker, speech, haptics, hardware keys, WebView restart and actual signing compatibility. Validate Brave, Chrome and Edge separately. A granted wake lock depends on browser policy.
+- PDF image-only pages have no OCR. Fixed pages use a contained canvas in the spread and may show unused space with mixed aspect ratios. Inversion affects pictures too. Search highlights, selection and typography require text view. Highlights use the browser Custom Highlight API and a single page per selection. Changing source text can move stored offsets.
+- Search is capped at 10,000 matches with the first 150 listed. Full text pagination, PDF reflow, backup and sync can consume significant time or memory. Uploaded font files remain local. Android export passes base64 through the bridge, so very large libraries need device testing.
+- The local dictionary is a small glossary. Optional online lookup sends only the selected term as the query. Browser speech may use the browser provider. Android requires an installed offline voice. Pause resumes at a sentence boundary.
+- History samples displayed pages and chapter advances. Reading time stops after two minutes without interaction except during narration. Counts are estimates. Mark books completed manually. Folder names are flat labels. Constellations use the completion date recorded by the app.
+- Sync is a manual encrypted snapshot, not continuous background replication. It compares IDs or matching file contents, prompts for differing whole records, and requires a compatible external service. No live backend was tested.
