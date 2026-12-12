@@ -160,17 +160,19 @@ function entryForm(item) {
   };
 }
 function chapterTools() {
-  function tool(id,symbol,label,action){
-    const button=document.createElement("button");
-    button.id=id;
-    button.innerHTML=icon(symbol)+"<span>"+label+"</span>";
-    button.onclick=action;
+  function tool(id, symbol, label, action) {
+    const button = document.createElement("button");
+    button.id = id;
+    button.innerHTML = icon(symbol) + "<span>" + label + "</span>";
+    button.onclick = action;
     $("#bookTools").append(button);
   }
-  if(native||window.speechSynthesis)tool("narrate","audio","Read aloud",narration);
-  tool("searchBook","search","Find",searchBook);
-  tool("journal","journal","Journal",()=>notebook());
-  if(!original())tool("annotate","highlight","Select text",()=>setSelectionMode(true));
+  if (native || window.speechSynthesis)
+    tool("narrate", "audio", "Read aloud", narration);
+  tool("searchBook", "search", "Find", searchBook);
+  tool("journal", "journal", "Journal", () => notebook());
+  if (!original())
+    tool("annotate", "highlight", "Select text", () => setSelectionMode(true));
   $("#nameMark").onclick = () => {
     const at = current.position,
       labels = (current.labels ??= {});

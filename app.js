@@ -56,11 +56,16 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>Bookshelf</h2>'+shelfControls()+
-    '<details><summary>Filters & collections</summary>'+groups()+'</details>'+
-    '<details><summary>Reading history & constellation</summary><div class="row"><button id="stats">Reading history</button><button id="skyButton">Constellation</button></div></details>'+
-    '<details><summary>Backup & sync</summary><div class="row" id="transfers"><button id="backup" '+(!library.length&&!rooms.length?'disabled':'')+'>Export library</button><button id="restore">Restore library</button></div><p>Export includes all libraries and their books. Back up before switching devices.</p></details>',
-    "shelfMenu"
+    "<h2>Bookshelf</h2>" +
+      shelfControls() +
+      "<details><summary>Filters & collections</summary>" +
+      groups() +
+      "</details>" +
+      '<details><summary>Reading history & constellation</summary><div class="row"><button id="stats">Reading history</button><button id="skyButton">Constellation</button></div></details>' +
+      '<details><summary>Backup & sync</summary><div class="row" id="transfers"><button id="backup" ' +
+      (!library.length && !rooms.length ? "disabled" : "") +
+      '>Export library</button><button id="restore">Restore library</button></div><p>Export includes all libraries and their books. Back up before switching devices.</p></details>',
+    "shelfMenu",
   );
   bindShelfControls();
   $("#stats").onclick = dashboard;
@@ -232,7 +237,12 @@ function renderShelf() {
   const books = filterBooks(search);
   syncSelection(books);
   $("#groupName").textContent =
-    prefs.facet || (prefs.group === "All books" ? (prefs.room==="*"?"My bookshelf":prefs.room||"Unassigned") : prefs.group);
+    prefs.facet ||
+    (prefs.group === "All books"
+      ? prefs.room === "*"
+        ? "My bookshelf"
+        : prefs.room || "Unassigned"
+      : prefs.group);
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
   if (prefs.view === 3 && books.length) {

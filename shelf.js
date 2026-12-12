@@ -4,7 +4,7 @@ const layouts = [
   "Compact List",
   "Spine Shelf",
 ];
-function shelfControls(){
+function shelfControls() {
   return `<div id="shelfTools">
     <label>Sort by<select id="ordering"></select></label>
     <label>Library<select id="room"></select></label>
@@ -12,28 +12,50 @@ function shelfControls(){
     <label id="densityRow">Books per row<select id="density"></select></label>
     <div class="shelfCommands">
       <button id="libraries">${icon("book")}Libraries</button>
-      <button id="selectBooks">${icon("check")}${picking?"End selection":"Select books"}</button>
+      <button id="selectBooks">${icon("check")}${picking ? "End selection" : "Select books"}</button>
     </div></div>`;
 }
-function bindShelfControls(){
-  for(const sort of ["Recent","Title","Author","Added","Opened","Progress","Status"])$("#ordering").add(new Option(sort,sort,false,sort===ordering));
-  $("#ordering").onchange=e=>{
-    ordering=prefs.ordering=e.target.value;
-    savePrefs();renderShelf();panel.close();
+function bindShelfControls() {
+  for (const sort of [
+    "Recent",
+    "Title",
+    "Author",
+    "Added",
+    "Opened",
+    "Progress",
+    "Status",
+  ])
+    $("#ordering").add(new Option(sort, sort, false, sort === ordering));
+  $("#ordering").onchange = (e) => {
+    ordering = prefs.ordering = e.target.value;
+    savePrefs();
+    renderShelf();
+    panel.close();
   };
-  $("#libraries").onclick=manageRooms;
-  $("#selectBooks").disabled=!visibleBooks.length&&!picking;
-  $("#selectBooks").onclick=()=>{panel.close();setPicking(!picking)};
-  $("#room").onchange=e=>{switchRoom(e.target.value);panel.close()};
-  layouts.forEach((label,i)=>$("#shelfView").add(new Option(label,i)));
-  for(const density of ["Auto","4","6","8","10"])$("#density").add(new Option(density,density));
+  $("#libraries").onclick = manageRooms;
+  $("#selectBooks").disabled = !visibleBooks.length && !picking;
+  $("#selectBooks").onclick = () => {
+    panel.close();
+    setPicking(!picking);
+  };
+  $("#room").onchange = (e) => {
+    switchRoom(e.target.value);
+    panel.close();
+  };
+  layouts.forEach((label, i) => $("#shelfView").add(new Option(label, i)));
+  for (const density of ["Auto", "4", "6", "8", "10"])
+    $("#density").add(new Option(density, density));
   drawRooms();
-  $("#shelfView").onchange=e=>{
-    prefs.view=+e.target.value;
-    savePrefs();renderShelf();drawRooms();
+  $("#shelfView").onchange = (e) => {
+    prefs.view = +e.target.value;
+    savePrefs();
+    renderShelf();
+    drawRooms();
   };
-  $("#density").onchange=e=>{
-    prefs.density=e.target.value;savePrefs();renderShelf();
+  $("#density").onchange = (e) => {
+    prefs.density = e.target.value;
+    savePrefs();
+    renderShelf();
   };
 }
 const statuses = [
