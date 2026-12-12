@@ -44,7 +44,17 @@ The test uses a temporary browser profile and generated documents. Set CHROMIUM 
 
 Download `Novelume.apk` from [Releases](https://github.com/dokja-5149/web-novel-reader/releases) after a successful Android workflow. The APK bundles the offline reader and uses native window insets for system bars and display cutouts. Browser and Android libraries are separate; use Export library and Restore library to transfer books. Back up before replacing a debug APK, since build signing keys may differ.
 
-## Novelume 2.0.1
+## Libraries and bookshelves
+
+Use the switcher above the books to choose **Web Novels**, **Light Novels**, or your own library. All libraries shows everything. Older books start under Unassigned. Import or write a new book in a named library to file it there automatically. Each book belongs to one library at a time. Collections and tags remain independent.
+
+- **Libraries** creates or renames a library. Check multiple libraries, choose Manage selected and pick a destination. Move books only keeps the empty libraries. Delete libraries removes their names and moves the books to the destination, which defaults to Unassigned.
+- **Spine Shelf** shows vertical titles on wooden shelves. Auto fits up to ten books per row. Choose 4, 6, 8 or 10 for fixed density. Tap a spine to read or its three dots for the full title and editing tools. Switch back to Classic Grid anytime.
+- **Select** enables multi-select in any view. Select all applies to visible matches. On PC use Shift-click for a range, Ctrl+A for visible books and Escape to cancel. Narrowing search drops hidden selections. Changing library clears the selection.
+- **Move** sends checked books to an existing or new library. **Edit** changes status, favourites, pins and collection together. **Delete** lists the affected books and requires a permanent deletion confirmation. Export first.
+- Backups include all libraries, even empty ones. Restoring merges library names and adds copies of books. Encrypted sync still merges names and does not propagate deletions.
+
+## Novelume 2.1.0
 
 **Back up before installing.** In the library, open Sort and manage library → Export library. Keep the unencrypted JSON in a safe location outside the app. Confirm its size and restore it into a separate browser profile to check a book and bookmark. If an old Android build cannot export, keep that installation and its data. Clearing data or uninstalling can erase the only copy.
 
@@ -52,7 +62,7 @@ Download the two files from [the latest private release](https://github.com/dokj
 
 - PC users can open `Novelume.html` locally. Retain the same browser profile and file path when updating. A different origin may show an empty library. Use Add book → Restore library to import a backup once. Restoring creates copies.
 - Android users can open `Novelume.apk` from Downloads. Keep the existing app if Android rejects an update. Debug signing identities can vary across builds. Only consider replacing an incompatible installation after testing a complete external backup. Import the JSON from Add book after a clean install.
-- The Android package remains `io.github.dokja5149.novelume`. Version code is 3. Future maintainers can set the Actions secret `NOVELUME_DEBUG_KEYSTORE_BASE64` to a private base64 copy of the original Android debug keystore using the standard debug alias and passwords. A new key cannot recover another signing identity. This is a debug distribution, not a Play Store release.
+- The Android package remains `io.github.dokja5149.novelume`. Version code is 4. Future maintainers can set the Actions secret `NOVELUME_DEBUG_KEYSTORE_BASE64` to a private base64 copy of the original Android debug keystore using the standard debug alias and passwords. A new key cannot recover another signing identity. This is a debug distribution, not a Play Store release.
 
 ### Where to find features
 
@@ -82,6 +92,7 @@ python test_reader.py
 python test_upgrade.py
 python test_touch.py
 python test_storage.py
+python test_libraries.py
 ```
 
 The touch suite uses a JavaScript bridge double. The storage suite replaces the network transport. Neither validates real devices or a live sync provider. See [change history and limits](CHANGELOG.md).
