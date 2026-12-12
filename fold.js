@@ -106,11 +106,7 @@ function beginFold(dir) {
   const front = old[to];
   const beneath = pageNode(dest + to, to);
   front.replaceWith(beneath);
-  const reverse =
-    columns === 1
-      ? document.createElement("div")
-      : pageNode(dest + 1 - to, 1 - to);
-  if (columns === 1) reverse.className = "paper blank";
+  const reverse = pageNode(columns === 1 ? dest : dest + 1 - to, columns === 1 ? 0 : 1 - to);
   folding = {
     dest,
     dir,
@@ -159,6 +155,7 @@ let pointer;
 function attachGesture(frame) {
   frame.onpointerdown = (e) => {
     if (e.button !== 0 || folding) return;
+    if (!zoomed()) { e.preventDefault(); window.getSelection()?.removeAllRanges(); }
     if (zoomed()) {
       if (e.pointerType === "mouse") {
         pointer = {
@@ -181,6 +178,8 @@ function attachGesture(frame) {
     };
     frame.setPointerCapture(e.pointerId);
   };
+  frame.ondragstart = (e) => e.preventDefault();
+  frame.oncontextmenu = (e) => { if (!zoomed()) e.preventDefault(); };
   frame.onpointermove = (e) => {
     if (!pointer || pointer.id !== e.pointerId) return;
     if (pointer.pan) {
