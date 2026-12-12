@@ -1,5 +1,12 @@
 # Novelume change history
 
+## 2.1.0 · Android code 4
+
+- Switch libraries without duplicating files. Existing books remain under Unassigned. Import, create, rename, merge, move or remove library names.
+- Read vertical titles in Spine Shelf with responsive rows or fixed densities of 4, 6, 8 or 10. Classic Grid remains the default.
+- Select books across all four layouts. Edit common fields, move to a new or existing library, or review and permanently remove selected books. Android back exits selection. Desktop supports ranges and select-all.
+- Preserve empty libraries and membership in snapshots. Added regression tests for data retention, filtering, deletion, responsive rows and backup restoration.
+
 ## 2.0.1 · Android code 3
 
 - Added direct folder, collection, series, genre and category filters, settings navigation and page counter formats. Reject duplicate shortcut assignments.
