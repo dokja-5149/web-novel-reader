@@ -148,6 +148,19 @@ function plainText(text) {
     toc.push({ name: m[0].replace(/^# /, ""), at: m.index });
   return { text: text.replace(/^# /gm, "  "), toc };
 }
+async function fileDigest(file){
+  const hash=async data=>new Uint8Array(await crypto.subtle.digest("SHA-256",data));
+  const size=4*1024*1024;
+  let bytes;
+  if(file.size<=size)bytes=await hash(await file.arrayBuffer());
+  else{
+    const hashes=new Uint8Array(32*Math.ceil(file.size/size));
+    for(let offset=0;offset<file.size;offset+=size)
+      hashes.set(await hash(await file.slice(offset,offset+size).arrayBuffer()),32*offset/size);
+    bytes=await hash(hashes);
+  }
+  return Array.from(bytes,v=>v.toString(16).padStart(2,"0")).join("");
+}
 async function importBooks(files) {
   const known=await listBooks();
   panel.close();
@@ -159,7 +172,12 @@ async function importBooks(files) {
       const b = newBook(file.name.replace(/\.[^.]+$/, ""), kind);
       notify("Adding " + file.name + "…");
       if(crypto.subtle){
-        b.digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await file.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("");
+        b.digest=await fileDigest(file);
+        for(const old of known){
+          if(old.digest||old.kind!==kind)continue;
+          const copy=await getFile(old.id);
+          if(copy?.size===file.size)old.digest=await fileDigest(copy);
+        }
         if(known.some(book=>book.digest===b.digest) && !confirm("This file is already on your shelf. Add a copy?")) continue;
       }
       if (kind === "pdf") {
