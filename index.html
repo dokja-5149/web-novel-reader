@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#061b20" />
+    <title>Novelume · Personal reader</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="night" aria-hidden="true">
+      <div class="lights"></div>
+      <canvas id="stars"></canvas>
+      <div id="forest"></div>
+    </div>
+    <section id="home">
+      <header class="bar">
+        <div class="brand"><i data-icon="book"></i>Novelume</div>
+        <div class="actions">
+          <button data-action="settings">
+            <i data-icon="settings"></i><span>Comfort</span>
+          </button>
+          <button class="primary" data-action="add">
+            <i data-icon="plus"></i>Add book
+          </button>
+        </div>
+      </header>
+      <div class="skyline">
+        <svg id="crest" viewBox="0 0 340 150" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="leaf" x2=".3" y2="1">
+              <stop stop-color="#fff6ca" />
+              <stop offset="1" stop-color="#c59347" />
+            </linearGradient>
+            <linearGradient id="paper">
+              <stop stop-color="#ffedaa" stop-opacity=".08" />
+              <stop offset="1" stop-color="#ecbd71" stop-opacity=".48" />
+            </linearGradient>
+            <path
+              id="ray"
+              d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9"
+              fill="#fff0b4"
+            />
+            <g
+              id="wing"
+              stroke="url(#leaf)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M170 126Q147 104 94 103L79 53Q137 53 170 91Z"
+                fill="url(#paper)"
+                stroke-width="2"
+              />
+              <path
+                d="M170 126Q136 106 88 110L69 63H81M170 126Q141 111 82 117L62 72H70"
+                stroke-width="2"
+              />
+              <path
+                d="M170 119Q149 82 101 69M170 115Q150 69 115 49Q154 59 170 92M170 123Q139 92 99 89M170 126Q139 100 100 97"
+              />
+            </g>
+          </defs>
+          <g stroke="#edd388" opacity=".72">
+            <path
+              d="M99 47A87 87 0 01146 13M194 13A87 87 0 01241 47M92 45A99 99 0 01134 8M206 8A99 99 0 01248 45"
+            />
+            <path d="M7 90H46M294 90H333M123 132Q170 151 217 132" />
+          </g>
+          <use href="#wing" />
+          <use href="#wing" transform="translate(340 0) scale(-1 1)" />
+          <use href="#ray" transform="translate(170 38) scale(2.3)" />
+          <use href="#ray" x="149" y="45" />
+          <use href="#ray" x="194" y="27" />
+          <use href="#ray" x="49" y="90" />
+          <use href="#ray" x="291" y="90" />
+          <use href="#ray" x="170" y="140" />
+          <g fill="#ffdf96">
+            <circle cx="154" cy="20" r="2" />
+            <circle cx="187" cy="55" r="2" />
+            <circle cx="215" cy="44" r="1.6" />
+            <circle cx="170" cy="8" r="1.8" />
+          </g>
+        </svg>
+        <h1>Novelume</h1>
+        <p><b>✦</b> Your personal reading room <b>✦</b></p>
+      </div>
+      <main>
+        <div class="shelfbar">
+          <h2>My bookshelf <span id="count"></span></h2>
+          <div class="actions">
+            <label class="search"
+              ><i data-icon="search"></i
+              ><input
+                id="query"
+                type="search"
+                placeholder="Search library"
+                aria-label="Search library"
+            /></label>
+            <button
+              id="sort"
+              title="Sort and manage library"
+              aria-label="Sort and manage library"
+            >
+              <i data-icon="sort"></i>
+            </button>
+          </div>
+        </div>
+        <div id="shelf"></div>
+        <footer><span>✦</span> Stored on this device <span>✦</span></footer>
+      </main>
+    </section>
+    <section id="reader" hidden>
+      <header class="bar">
+        <div class="actions">
+          <button id="back"><i data-icon="back"></i><span>Library</span></button
+          ><strong id="name"></strong>
+        </div>
+        <div class="actions">
+          <button
+            id="toc"
+            aria-label="Chapters and bookmarks"
+            title="Chapters and bookmarks"
+          >
+            <i data-icon="list"></i>
+          </button>
+          <div class="modes">
+            <button id="bookMode"><i data-icon="book"></i>Book</button
+            ><button id="scrollMode"><i data-icon="scroll"></i>Scroll</button>
+          </div>
+          <button id="type" title="Text size and appearance">Aa</button>
+          <button id="mark" title="Bookmark page" aria-label="Bookmark page">
+            <i data-icon="mark"></i>
+          </button>
+          <button id="full" title="Fullscreen" aria-label="Fullscreen">
+            <i data-icon="full"></i>
+          </button>
+          <button data-action="settings" title="Comfort" aria-label="Comfort">
+            <i data-icon="settings"></i>
+          </button>
+        </div>
+      </header>
+      <div id="stage"></div>
+      <div id="guide" hidden></div>
+      <div id="dock">
+        <button id="prev" aria-label="Previous page">
+          <i data-icon="back"></i>
+        </button>
+        <div>
+          <button id="jump"></button
+          ><input
+            type="range"
+            min="1"
+            id="progress"
+            aria-label="Reading progress"
+          />
+        </div>
+        <button id="next" aria-label="Next page">
+          <i data-icon="next"></i>
+        </button>
+      </div>
+    </section>
+    <input
+      id="files"
+      type="file"
+      multiple
+      accept=".pdf,.epub,.txt,.md"
+      hidden
+    />
+    <input id="import" type="file" accept=".json" hidden />
+    <dialog id="panel">
+      <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      <div id="inside"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+    <script src="scene.js"></script>
+    <script src="library.js"></script>
+    <script src="formats.js"></script>
+    <script src="fold.js"></script>
+    <script src="reader.js"></script>
+    <script src="comfort.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
