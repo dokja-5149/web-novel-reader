@@ -43,3 +43,45 @@ The test uses a temporary browser profile and generated documents. Set CHROMIUM 
 ## Android app
 
 Download `Novelume.apk` from [Releases](https://github.com/dokja-5149/web-novel-reader/releases) after a successful Android workflow. The APK bundles the offline reader and uses native window insets for system bars and display cutouts. Browser and Android libraries are separate; use Export library and Restore library to transfer books. Back up before replacing a debug APK, since build signing keys may differ.
+
+## Novelume 2.0.1
+
+**Back up before installing.** In the library, open Sort and manage library → Export library. Keep the unencrypted JSON in a safe location outside the app. Confirm its size and restore it into a separate browser profile to check a book and bookmark. If an old Android build cannot export, keep that installation and its data. Clearing data or uninstalling can erase the only copy.
+
+Download the two files from [the latest private release](https://github.com/dokja-5149/web-novel-reader/releases/latest) while signed in to an authorized GitHub account.
+
+- PC users can open `Novelume.html` locally. Retain the same browser profile and file path when updating. A different origin may show an empty library. Use Add book → Restore library to import a backup once. Restoring creates copies.
+- Android users can open `Novelume.apk` from Downloads. Keep the existing app if Android rejects an update. Debug signing identities can vary across builds. Only consider replacing an incompatible installation after testing a complete external backup. Import the JSON from Add book after a clean install.
+- The Android package remains `io.github.dokja5149.novelume`. Version code is 3. Future maintainers can set the Actions secret `NOVELUME_DEBUG_KEYSTORE_BASE64` to a private base64 copy of the original Android debug keystore using the standard debug alias and passwords. A new key cannot recover another signing identity. This is a debug distribution, not a Play Store release.
+
+### Where to find features
+
+| Location | Actions |
+| --- | --- |
+| Library sort menu | Switch between Classic Grid, Realistic Bookshelf and Compact List. Filter by status, collection or folder. View history or constellation. |
+| Edit book → Organize & describe | Change status, tags, folder, collection, series, favourites and pinning. Mark Completed to add a star. Set its symbol and constellation here. |
+| Reader chapter list | Search, name bookmarks, add chapter headings, open a journal, select text, look up a word or read aloud. Use Text view for fixed PDF annotations. |
+| Aa | Choose paper or resize text. Original PDF supports zoom and margin preview. Detect calculates insets from the current page. Apply to book repeats the same percentages across pages. |
+| Comfort → Reading settings | Set a book override, typography, page animation, focus visibility, ambient effects, audio and platform controls. Auto-scroll needs Scroll mode and a positive speed. |
+| Reading history | Enable private activity measurement, inspect calendar ranges and clear session records. Stats are off by default. |
+
+Desktop uses arrow keys or A/D, B for bookmarks and F for fullscreen. Remap the letters in Reading settings. F11 belongs to the browser. Ctrl-wheel zooms a fixed PDF. On Android use two fingers to zoom and enable haptics or volume navigation in settings. Tap the centre of a paged spread to hide or restore controls. Back closes a dialog, ends selection, exits immersion, then returns to the shelf.
+
+### Optional encrypted transfers
+
+No server is configured. Ordinary reading works locally. Encrypted sync requires a private HTTPS file endpoint supporting bearer authentication, GET and PUT, 404 for an absent object, strong ETags, If-Match and If-None-Match with 412 on conflict. Allow CORS for trusted reader origins, the Authorization and conditional headers, and expose ETag. Use a trusted HTTPS origin for web sync when local file origins are blocked. Never embed secrets in this project.
+
+Open the library sort menu → Encrypted sync. Enter the file URL, token and a unique passphrase of at least 16 characters, kept securely on both devices. These inputs are not saved by the app. Confirm individual book choices and authorize the upload. A selected copy replaces the entire other record including annotations. Back up both libraries first. Both devices must run sync after offline edits. A rejected conditional write requires another review. Deletions do not propagate. Lost passphrases cannot be recovered.
+
+### Verification
+
+After building and installing the browser test dependencies, run each suite.
+
+```sh
+python test_reader.py
+python test_upgrade.py
+python test_touch.py
+python test_storage.py
+```
+
+The touch suite uses a JavaScript bridge double. The storage suite replaces the network transport. Neither validates real devices or a live sync provider. See [change history and limits](CHANGELOG.md).
