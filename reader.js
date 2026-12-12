@@ -43,8 +43,10 @@ const canvases = new Map();
 function pdfImage(n, width) {
   const key = n + ":" + width;
   if (!canvases.has(key)) {
-    if (canvases.size > 9) canvases.delete(canvases.keys().next().value);
-    canvases.set(key, pdfCanvas(doc, n, width));
+    if (canvases.size >= (native ? 5 : 8)) canvases.delete(canvases.keys().next().value);
+    const task=pdfCanvas(doc,n,width);
+    canvases.set(key,task);
+    task.catch(()=>{if(canvases.get(key)===task)canvases.delete(key)});
   }
   return canvases.get(key);
 }
@@ -56,18 +58,18 @@ async function paint(page, n) {
       3200,
       Math.ceil(pageW * Math.max(2, devicePixelRatio)),
     );
+    const source=doc;
     const bitmap = await pdfImage(n, width);
+    if(source!==doc || !page.isConnected || page.dataset.offscreen) return;
     const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    blit(bitmap,canvas,margins(n));
     canvas.style.aspectRatio = bitmap.width + " / " + bitmap.height;
     canvas.setAttribute("aria-label", "PDF page " + (n + 1));
     page.append(canvas);
   } catch {
     page.textContent = "Could not render page " + (n + 1);
   }
-  delete page.dataset.busy;
+  finally { delete page.dataset.busy; }
 }
 async function openBook(b) {
   panel.close();
@@ -274,8 +276,8 @@ function drawScroll() {
     observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) paint(target, +target.dataset.n);
-          else target.querySelector("canvas")?.remove();
+          if (isIntersecting) {delete target.dataset.offscreen;paint(target,+target.dataset.n)}
+          else {target.dataset.offscreen="1";target.querySelector("canvas")?.remove()}
         }
       },
       { root: stage, rootMargin: "120% 0px" },

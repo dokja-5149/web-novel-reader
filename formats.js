@@ -28,11 +28,11 @@ async function pdfCanvas(
   const v = p.getViewport({ scale: 1 });
   const scale = Math.min(
     width / v.width,
-    Math.sqrt(9000000 / (v.height * v.width)),
+    Math.sqrt((native?4000000:8000000) / (v.height * v.width)),
   );
   const viewport = p.getViewport({ scale });
-  canvas.width = Math.ceil(viewport.width);
-  canvas.height = Math.ceil(viewport.height);
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
   await p.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
   return canvas;
 }

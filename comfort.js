@@ -12,6 +12,7 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
+  darkPDF:false,
   singlePage: false, layout:"Auto", delay:0, volumeKeys:false, haptic:false,
   hideToolbar:true,hideArrows:true,hideProgress:true,hideNumbers:true,hideTitle:true,hideChapter:true,hideGuide:true,
   nextKey:"d", prevKey:"a", fullKey:"f", markKey:"b",
@@ -227,6 +228,7 @@ function appearance() {
     };
   $("#moreComfort").onclick = comfort;
   if (doc) {
+    if(fixed){$("#inside").insertAdjacentHTML("beforeend",'<button id="crop">Trim margins</button>');$("#crop").onclick=cropMenu;}
     $("#original").onclick = () => {
       current.reflow = false;
       layout();

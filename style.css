@@ -1120,3 +1120,7 @@ dialog input[data-pref][type=number]{width:90px}
 dialog .row{flex-wrap:wrap}
 .native-app button{min-height:42px}
 .native-app .manage{opacity:1}
+#preview{display:block;margin:auto;max-width:100%;max-height:32vh}
+input.edge{width:72px}
+.turn .reverse.facsimile {background:transparent}
+.darkPDF .facsimile canvas{filter:invert(1) hue-rotate(180deg)}
