@@ -87,20 +87,31 @@ function animateSky() {
   cancelAnimationFrame(skyFrame);
   const canvas = $("#stars"),
     ctx = canvas.getContext("2d"),
-    d = Math.min(2, devicePixelRatio);
+    low=prefs.battery||prefs.quality==="Low"||(prefs.quality==="Auto"&&native),
+    d=Math.min(low?1:2,devicePixelRatio);
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   canvas.width = w * d;
   canvas.height = h * d;
   ctx.scale(d, d);
+  const particles=stars.slice(0,Math.round((low?90:210)*prefs.intensity/100));
+  let previous=-100;
   function frame(time) {
+    if(!prefs.battery&&!prefs.still&&prefs.animated&&!document.hidden)skyFrame=requestAnimationFrame(frame);
+    if(time-previous<(low?48:16))return;
+    previous=time;
     const t = time / 1000;
     ctx.clearRect(0, 0, w, h);
-    for (const [u, v, r, k] of stars) {
+    ctx.globalAlpha=1;
+    drawWorld(ctx,w,h,t);
+    for (const [u, v, r, k] of particles) {
       const x = u * w + Math.sin(k + t * 0.34) * 10,
         y = (v * h - ((t * (2 + r * 2)) % h) + h) % h;
       ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 1.6 + k);
       ctx.fillStyle = k > 15 ? "#ffe298" : "#bafaff";
+      if(prefs.world==="Rainy window"){ctx.fillRect(x,(v*h+t*340)%h,1,18);continue}
+      if(prefs.world==="Snowfall"){ctx.fillStyle="white";ctx.beginPath();ctx.arc(x,(v*h+t*(22+r*12))%h,r+1,0,7);ctx.fill();continue}
+      if(prefs.world==="Fireflies"||prefs.world==="Cozy fireplace")ctx.fillStyle=prefs.world==="Fireflies"?"#eeff60":"#ffa044";
       ctx.beginPath();
       ctx.arc(x, y, r * 0.76, 0, 7);
       ctx.fill();
@@ -109,8 +120,7 @@ function animateSky() {
         ctx.fillRect(x - 4, y - 0.4, 8, 0.8);
       }
     }
-    if (!prefs.still && prefs.animated && !document.hidden)
-      skyFrame = requestAnimationFrame(frame);
+
   }
   frame(0);
 }

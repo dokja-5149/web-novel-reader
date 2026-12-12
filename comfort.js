@@ -16,6 +16,7 @@ const defaults = {
   face:"Reader",leading:1.55,letter:0,word:0,paragraph:0,margin:8.3,align:"start",paperColor:"#fcf4e5",inkColor:"#291c12",
   rate:1,voice:"",follow:true,
   statistics:false,
+  world:"Original",intensity:100,quality:"Auto",battery:false,ambient:"Off",volume:25,rustle:0,
   view:0,
   scrollRate:0,
   transition:"Curl",speed:620,
@@ -100,6 +101,7 @@ function savePrefs() {
 function applyComfort() {
   applyControls();
   styleText();
+  atmosphere();mix();
   for (const k of ["clear", "airy", "contrast", "big", "still"])
     document.body.classList.toggle(k, !!prefs[k]);
   document.body.classList.toggle("static", !prefs.animated);

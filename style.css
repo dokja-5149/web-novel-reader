@@ -1171,3 +1171,4 @@ body.annotate #stage article,body.annotate #stage article *{-webkit-user-select:
 #skyMap{position:relative;margin:20px 0;border-radius:20px;background:radial-gradient(ellipse at 30% 100%,#26485b,#071327 75%);min-height:170px}
 #skyMap button{position:absolute;transform:translate(-50%,-50%);border:none;color:#ffeba9;background:transparent;font-size:27px;animation:glow 3s ease infinite alternate}
 @keyframes glow{from{text-shadow:0 0 4px #ffe297}to{text-shadow:0 0 19px #ffd077,0 0 5px #fff}}
+#vista{height:72px;border-radius:14px;margin:12px 0}.static #skyMap button{animation:none}

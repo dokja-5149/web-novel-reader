@@ -25,6 +25,7 @@ function endFocus(){
 }
 function turnFeedback(){
   if(prefs.haptic) native?.feedback();
+  noise("Paper",prefs.rustle);
 }
 function field(key,label,values){
   const value=prefs[key], type=typeof value;
@@ -40,9 +41,11 @@ function advanced(){
     '<h4>Page animations</h4>'+field('transition','Turn',['Curl','Horizontal','Vertical','Fade','Instant'])+field('speed','Duration (ms)','min="130" max="2000"')+
     '<h4>Focus mode · tap centre to restore</h4>'+field('delay','Hide after seconds (0 off)','min="0" max="600"')+
     ['Toolbar','Arrows','Progress','Numbers','Title','Chapter','Guide'].map(k=>field('hide'+k,'Hide '+k.toLowerCase())).join('')+
+    atmosphereFields()+
     (native?'<h4>Android</h4>'+field('volumeKeys','Volume keys turn pages')+field('haptic','Page vibration'):
     '<h4>Keyboard shortcuts</h4>'+field('nextKey','Next')+field('prevKey','Previous')+field('fullKey','Fullscreen')+field('markKey','Bookmark')),'comfort');
   bindTypography();
+  atmosphere();
   for(const el of all('[data-pref]')) el.onchange=()=>{
     const key=el.dataset.pref;
     if(!el.checkValidity() || (el.type!=='checkbox'&&!el.value.trim())){advanced();return}
