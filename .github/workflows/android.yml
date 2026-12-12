@@ -28,7 +28,7 @@ jobs:
           cp dist/Novelume.html android-web/index.html
           npx cap add android
           npx cap sync android
-          cp native/MainActivity.java android/app/src/main/java/io/github/dokja5149/novelume/MainActivity.java
+          cp native/*.java android/app/src/main/java/io/github/dokja5149/novelume/
       - name: Install custom launcher icon
         run: |
           mkdir -p android/app/src/main/res/drawable

@@ -7,12 +7,25 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.graphics.Insets;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        int code = event.getKeyCode();
+        if (getBridge() != null && (code == 24 || code == 25)) {
+            com.getcapacitor.PluginHandle plugin = getBridge().getPlugin("Reading");
+            if (plugin != null && ((ReadingPlugin)plugin.getInstance()).volumeKeys) {
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0)
+                    getBridge().getWebView().evaluateJavascript(code == 25 ? "turn(1)" : "turn(-1)", null);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
     @Override public void onBackPressed() {
         getBridge().getWebView().evaluateJavascript("Boolean(window.novelumeBack && window.novelumeBack())", result -> {
             if (!"true".equals(result)) super.onBackPressed();
         });
     }
     @Override public void onCreate(Bundle state) {
+        registerPlugin(ReadingPlugin.class);
         super.onCreate(state);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         View root = findViewById(android.R.id.content);
