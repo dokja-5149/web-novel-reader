@@ -17,7 +17,9 @@ async function transaction(stores, fn, mode = "readwrite") {
   const tx = (await db).transaction(stores, mode);
   return new Promise((resolve, reject) => {
     tx.onabort = () => reject(tx.error);
-    const req = fn(...stores.map((s) => tx.objectStore(s)));
+    let req;
+    try { req = fn(...stores.map((s) => tx.objectStore(s))); }
+    catch (err) { tx.abort(); reject(err); return; }
     tx.oncomplete = () => resolve(req?.result);
   });
 }
@@ -47,6 +49,7 @@ function newBook(title, kind) {
     kind,
     author: "",
     marks: [],
+    added: Date.now(),
     last: Date.now(),
     position: 0,
     percent: 0,
@@ -72,7 +75,7 @@ async function backup() {
   for (const meta of await listBooks())
     entries.push({ meta, file: await dataURL(await getFile(meta.id)) });
   download(
-    new Blob([JSON.stringify({ novelume: 1, entries })], {
+    new Blob([JSON.stringify({ novelume: 1, entries, preferences: prefs })], {
       type: "application/json",
     }),
     "Novelume.json",
@@ -116,6 +119,15 @@ async function restore(file) {
         marks: (m.marks || []).filter((n) => Number.isInteger(n) && n >= 0),
         reflow: !!m.reflow,
       });
+      for (const key of ["added","opened","completed","scrollOffset","textOffset"])
+        if (Number.isFinite(m[key])) meta[key] = m[key];
+      for (const key of ["status","collection","folder","genre","category","series","description","tags","constellation","star","digest"])
+        if (typeof m[key] === "string") meta[key] = m[key];
+      for (const key of ["favorite","pinned"]) meta[key] = !!m[key];
+      for (const key of ["entries","sessions","customChapters"])
+        if (Array.isArray(m[key])) meta[key] = m[key].filter(x=>x && typeof x === "object");
+      for (const key of ["crops","options","labels"])
+        if (m[key] && typeof m[key] === "object") meta[key] = m[key];
       list.push([
         meta,
         new Blob([
@@ -130,6 +142,14 @@ async function restore(file) {
       files.put(f, m.id);
     }
   });
+  if (data.preferences && confirm("Also restore appearance and reading settings on this device?")) {
+    for (const key of Object.keys(defaults)) {
+      if (typeof data.preferences[key] === typeof defaults[key] && !["haptic","volumeKeys","awake"].includes(key))
+        prefs[key] = data.preferences[key];
+    }
+    applyComfort();
+    savePrefs();
+  }
   await refresh();
   notify(list.length + " books restored");
 }
