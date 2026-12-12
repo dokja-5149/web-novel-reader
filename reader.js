@@ -204,12 +204,22 @@ function pageNode(n, side) {
       .trimEnd());
   return el;
 }
+function limitTooSmall(box){
+  if(box.clientHeight>=parseFloat(getComputedStyle(box).lineHeight))return false;
+  notify("More room needed. Try single page or a smaller type size.");
+  return true;
+}
 // Fit actual browser line boxes, retaining character offsets across text settings.
 function paginate() {
   const probe = paperBase(0, 0);
   probe.classList.add("probe");
   const box = textBlock(probe, 0);
   stage.append(probe);
+  if(limitTooSmall(box)){
+    probe.remove();
+    starts=[0];
+    return;
+  }
   const breaks = doc ? pdfOffsets : chapters.map((c) => c.at);
   let boundaryIndex = 0;
   const offsets = [],
@@ -258,7 +268,10 @@ async function layout(at = current?.position || 0) {
   stage.replaceChildren();
   stage.className = scrolling() ? "continuous" : zoomed() ? "magnified" : "";
   measure();
-  if (!original()) paginate();
+  if (!original()) {
+    paginate();
+    for(const hit of matches)hit.page=pageFor(hit.start);
+  }
   index = within(locationIndex(at));
   if(doc && !original() && current.textOffset!=null && pdfOffsets[at]<=current.textOffset && (pdfOffsets[at+1]??Infinity)>current.textOffset)
     index=within(starts.findLastIndex(v=>v<=current.textOffset));
@@ -279,16 +292,16 @@ function drawSpread() {
   stage.scrollTo(0, 0);
   attachGesture(frame);
   updateDock();
-  if (original()) {
+  if (original() && !zoomed()) {
     const width = Math.min(
       3200,
       Math.ceil(pageW * Math.max(2, devicePixelRatio)),
     );
     for (const n of [
       index + columns,
-      index + columns + 1,
+      ...(columns===2?[index+columns+1]:[]),
       index - 1,
-      index - 2,
+      ...(columns===2?[index-2]:[]),
     ])
       if (n >= 0 && n < total()) pdfImage(n, width).catch(() => {});
   }

@@ -240,6 +240,7 @@ function appearance() {
   if (doc) {
     if(fixed){$("#inside").insertAdjacentHTML("beforeend",'<button id="crop">Trim margins</button>');$("#crop").onclick=cropMenu;}
     $("#original").onclick = () => {
+      matches=[];foundRange=null;stopVoice();
       current.reflow = false;
       layout();
       appearance();
@@ -279,6 +280,7 @@ function appearance() {
           btn.textContent = "Text view";
         }
       }
+      matches=[];foundRange=null;stopVoice();
       sourceText = pdfText;
       current.reflow = true;
       layout();

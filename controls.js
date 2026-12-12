@@ -10,12 +10,13 @@ function focusMode(value){
 }
 function chromeVisible(show){
   const reader=$("#reader");
+  const changed=reader.classList.contains("quiet")===show;
   reader.classList.toggle("quiet",!show);
   clearTimeout(hideTimer);
   if(show && prefs.delay && current) hideTimer=setTimeout(()=>{
     if(current && !panel.open && !selecting) chromeVisible(false);
   },prefs.delay*1000);
-  if(current) queueLayout();
+  if(current && changed) queueLayout();
 }
 function toggleChrome(){chromeVisible($("#reader").classList.contains("quiet"))}
 document.addEventListener("fullscreenchange",()=>focusMode(!!document.fullscreenElement));
@@ -50,7 +51,7 @@ function advanced(){
     const key=el.dataset.pref;
     if(!el.checkValidity() || (el.type!=='checkbox'&&!el.value.trim())){advanced();return}
     prefs[key]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;
-    if(key==='layout')prefs.singlePage=false;
+    if(key==='layout')prefs.singlePage=el.value==="Single";
     if(key.endsWith("Color"))prefs.theme="Custom";
     applyComfort();
     if(current) layout();
