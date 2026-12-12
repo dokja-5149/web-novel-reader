@@ -43,6 +43,7 @@ function entryForm(item){
   };
 }
 function chapterTools(){
+  $("#sections").insertAdjacentHTML("beforebegin",readingTime()+'<button id="searchBook">Find in book</button>');$("#searchBook").onclick=searchBook;
   if(!original()){ $("#sections").insertAdjacentHTML("beforebegin",'<button id="annotate">Select text</button>'); $("#annotate").onclick=()=>setSelectionMode(true) }
   $('#sections').insertAdjacentHTML('beforebegin','<div class="row"><button id="journal">Journal</button><button id="chapterEdit">Chapter here</button><button id="nameMark">Name bookmark</button></div>');
   $('#journal').onclick=()=>notebook();
@@ -136,3 +137,60 @@ $('#define').onclick=()=>{
     };
   }
 };
+let matches=[],matchIndex=0,searchTerm='';
+function searchBook(){
+  popup('<h2>Find in book</h2><form id="lookup"><input aria-label="Search text" required value="'+esc(searchTerm)+'"><button>Search</button></form><div class="row"><button id="earlier">Previous</button><button id="later">Next</button></div><p id="resultsCount"></p><div id="results"></div>','drawer');
+  const count=$('#resultsCount'),results=$('#results');
+  function visit(i){
+    if(!matches.length)return;
+    matchIndex=(i+matches.length)%matches.length;
+    const hit=matches[matchIndex];
+    foundRange=hit;panel.close();
+    go(hit.page);paintRanges();
+    notify((matchIndex+1)+' of '+matches.length+' · '+hit.snippet);
+  }
+  $('#earlier').onclick=()=>visit(matchIndex-1);
+  $('#later').onclick=()=>visit(matchIndex+1);
+  function show(){
+    results.replaceChildren();
+    count.textContent=matches.length+' matches'+(matches.length>150?' · first 150 shown':'');
+    matches.slice(0,150).forEach((m,i)=>{
+      const btn=document.createElement('button');
+      btn.textContent='Page '+(m.page+1)+' · '+m.snippet;
+      btn.onclick=()=>visit(i);results.append(btn);
+    });
+  }
+  if(matches.length)show();
+  let ticket=0;
+  $('#lookup').onsubmit=async e=>{
+    e.preventDefault();
+    const term=$('#lookup input').value.trim();
+    if(!term)return;
+    searchTerm=term;
+    const seq=++ticket;
+    const regex=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu');
+    matches=[];matchIndex=-1;results.replaceChildren();
+    let readable=false;
+    const fixed=original(),pages=fixed?total():1;
+    for(let i=0;i<pages;i++){
+      count.textContent='Searching '+(i+1)+' / '+pages;
+      const text=fixed?await extractPage(doc,i):sourceText;
+      if(!panel.open||!count.isConnected||seq!==ticket)return;
+      readable ||= !!text.trim();
+      for(const m of text.matchAll(regex)){
+        matches.push({start:m.index,end:m.index+m[0].length,color:'Search',page:fixed?i:pageFor(m.index),snippet:text.slice(Math.max(0,m.index-28),m.index+term.length+38)});
+        if(matches.length>=10000)break;
+      }
+      if(matches.length>=10000)break;
+    }
+    show();
+    if(!readable)count.textContent='No selectable text. Scans require OCR.';
+    else if(fixed)count.textContent+=' · Text view enables highlighting';
+  };
+}
+function readingTime(){
+  const next=chapters.find(c=>c.at>anchor(index));
+  const minutes=text=>Math.max(1,Math.ceil(text.trim().split(/\s+/).length/220));
+  const from=starts[index],end=next?(doc?pdfOffsets[next.at]:next.at):sourceText.length;
+  return original()?'':'<p>About '+minutes(sourceText.slice(from,end))+' min in chapter · '+minutes(sourceText.slice(from))+' min left at 220 words/min</p>';
+}

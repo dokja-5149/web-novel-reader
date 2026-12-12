@@ -132,6 +132,7 @@ async function openBook(b) {
 }
 async function leave() {
   if(current)saveMeta(current);
+  matches=[];searchTerm="";
   setSelectionMode(false);foundRange=spokenRange=null;CSS.highlights?.clear();
   endFocus();
   revision++;

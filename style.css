@@ -1166,3 +1166,4 @@ body.annotate #stage article,body.annotate #stage article *{-webkit-user-select:
 ::highlight(Rose){background:#ffafc1;color:#51152b}
 ::highlight(Blue){background:#aedbff;color:#142a41}
 ::highlight(Search),::highlight(Spoken){background:#f2ea57;color:#2b2010}
+#results button{display:block;text-align:left;margin:8px 0;border-radius:12px;white-space:normal;overflow-wrap:anywhere}
