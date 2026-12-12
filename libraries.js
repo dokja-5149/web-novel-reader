@@ -36,6 +36,10 @@ function manageRooms(){
    const row=document.createElement("div");
    row.className="roomRow";
    row.innerHTML='<button class="enterRoom">'+esc(name)+' <small>'+library.filter(b=>b.room===name).length+'</small></button><button class="renameRoom">Rename</button>';
+   const box=document.createElement("input");
+   box.type="checkbox";box.value=name;box.setAttribute("aria-label","Select "+name);
+   box.onchange=updateRoomActions;
+   row.prepend(box);
    row.querySelector(".enterRoom").onclick=()=>{panel.close();switchRoom(name)};
    row.querySelector(".renameRoom").onclick=()=>{
      popup('<h2>Rename library</h2><form id="renameRoom"><label>Name<input name="name" maxlength="60" required value="'+esc(name)+'"></label><button class="primary">Save name</button></form>');
@@ -43,14 +47,23 @@ function manageRooms(){
    };
    $("#roomRows").append(row);
  }
+ if(rooms.length){
+   $("#roomRows").insertAdjacentHTML("beforebegin",'<div class="row"><button id="allRooms">Select all</button><button id="roomActions" disabled>Manage selected</button></div>');
+   $("#allRooms").onclick=()=>{
+     const select=selectedRooms().length!==rooms.length;
+     for(const box of all(".roomRow input"))box.checked=select;
+     updateRoomActions();
+   };
+   $("#roomActions").onclick=roomActions;
+ }
  $("#newRoom").onsubmit=e=>saveRoom(e);
 }
-async function changeRooms(sources,destination,create){
+async function changeRooms(sources,destination,create,keep=false){
  // Apply changes to fresh records in one transaction, including empty libraries.
  await transaction(["books","files"],(books,files)=>{
    const request=files.get(catalogKey);
    request.onsuccess=()=>{
-    const names=(request.result??rooms).filter(name=>!sources.includes(name));
+    const names=(request.result??rooms).filter(name=>keep||!sources.includes(name));
     if(create)names.push(destination);
     files.put(roomList(names,[]),catalogKey);
    };
@@ -72,3 +85,26 @@ async function saveRoom(event,old){
  panel.close();await refresh();switchRoom(name);
 }
 $("#libraries").onclick=manageRooms;
+const selectedRooms=()=>all(".roomRow input:checked").map(el=>el.value);
+function updateRoomActions(){
+ const count=selectedRooms().length;
+ $("#roomActions").disabled=!count;
+ $("#roomActions").textContent="Manage selected ("+count+")";
+ $("#allRooms").textContent=count===rooms.length?"Clear all":"Select all";
+}
+function roomActions(){
+ const sources=selectedRooms();
+ const others=rooms.filter(r=>!sources.includes(r));
+ const count=library.filter(b=>sources.includes(b.room)).length;
+ popup('<h2>Manage libraries</h2><p>'+esc(sources.join(" · "))+'</p><p>'+count+' books. Removing libraries keeps all books, reading progress and notes.</p><div class="roomForm"><label>Move books to<select id="roomTarget">'+roomOptions("",others)+'</select></label><div class="row"><button id="emptyRooms">Move books only</button><button id="removeRooms">Delete libraries</button><button id="cancelRooms">Cancel</button></div></div>');
+ $("#cancelRooms").onclick=manageRooms;
+ $("#emptyRooms").disabled=!count;
+ $("#emptyRooms").onclick=()=>apply(false);
+ $("#removeRooms").onclick=()=>apply(true);
+ async function apply(remove){
+   const dest=$("#roomTarget").value;
+   if(!confirm((remove?"Delete "+sources.length+" libraries and move ":"Move ")+count+" books to "+(dest||"Unassigned")+"? No books will be deleted."))return;
+   await changeRooms(sources,dest,false,!remove);
+   panel.close();await refresh();switchRoom(dest);
+ }
+}

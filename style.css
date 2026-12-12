@@ -1526,3 +1526,5 @@ select:focus-visible{outline:3px solid #66e5c3;outline-offset:2px}
 .roomRow small{color:var(--gold)}
 #roomRows{margin:18px 0}
 .roomForm select,#editor #bookRoom{max-width:100%;width:100%}
+dialog .roomRow input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--gold);cursor:pointer}
+#removeRooms,.danger{color:#ffb9a5;border-color:#e7a08c77}
