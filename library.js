@@ -154,7 +154,7 @@ async function restore(file,sync=false) {
   });
   if (data.preferences && (sync || confirm("Also restore appearance and reading settings on this device?"))) {
     for (const key of Object.keys(defaults)) {
-      if (typeof data.preferences[key] === typeof defaults[key] && !["haptic","volumeKeys","awake"].includes(key))
+      if (acceptableSetting(key,data.preferences[key]) && !["haptic","volumeKeys","awake"].includes(key))
         prefs[key] = data.preferences[key];
     }
     applyComfort();

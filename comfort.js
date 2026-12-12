@@ -27,7 +27,8 @@ const defaults = {
 };
 let prefs = { ...defaults };
 try {
-  Object.assign(prefs, JSON.parse(localStorage.getItem("novelume-prefs")));
+  const saved=JSON.parse(localStorage.getItem("novelume-prefs"));
+  for(const key of Object.keys(defaults))if(acceptableSetting(key,saved?.[key]))prefs[key]=saved[key];
 } catch {}
 const settings = [
   ["Motion", "still", "Reduce motion", "Instant page turns and a still sky"],
@@ -293,3 +294,18 @@ document.addEventListener("visibilitychange", () => {
   animateSky();
 });
 stage.onpointermove = (e) => ($("#guide").style.top = e.clientY - 19 + "px");
+function acceptableSetting(key,value){
+  if(typeof value!==typeof defaults[key])return false;
+  const bounds={view:[0,2],size:[13,36],zoom:[1,2.5],leading:[1,2.5],margin:[2,22],letter:[0,6],word:[0,14],paragraph:[0,40],speed:[130,2000],delay:[0,600],rate:[.5,2],scrollRate:[0,200],intensity:[0,100],volume:[0,100],rustle:[0,100]};
+  if(typeof value==='number'){
+    const [min,max]=bounds[key]||[-Infinity,Infinity];
+    return Number.isFinite(value)&&value>=min&&value<=max;
+  }
+  if(typeof value==='string'){
+    if(key.endsWith("Color"))return /^#[a-f0-9]{6}$/i.test(value);
+    if(key==="face")return ["Reader","Clear","Georgia","sans-serif","monospace","Personal"].includes(value);
+    if(key==="align")return ["start","justify","center","end"].includes(value);
+    return value.length<=150;
+  }
+  return true;
+}

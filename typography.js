@@ -3,7 +3,7 @@ let sharedSettings;
 function useBookSettings(book){
   if(!book.options)return;
   sharedSettings={...prefs};
-  for(const k of readingKeys)if(typeof book.options[k]===typeof prefs[k])prefs[k]=book.options[k];
+  for(const k of readingKeys)if(acceptableSetting(k,book.options[k]))prefs[k]=book.options[k];
 }
 function releaseSettings(){
   if(!sharedSettings)return;

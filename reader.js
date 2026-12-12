@@ -217,7 +217,7 @@ function paginate() {
   stage.append(probe);
   if(limitTooSmall(box)){
     probe.remove();
-    starts=[0];
+    starts=[current.textOffset??(doc?pdfOffsets[current.position]:current.position)??0];
     return;
   }
   const breaks = doc ? pdfOffsets : chapters.map((c) => c.at);
