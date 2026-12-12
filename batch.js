@@ -34,6 +34,7 @@ function updatePicked() {
 }
 function bindTile(item, b) {
   const tile = item.querySelector(".tile");
+  tile.dataset.id=b.id;
   if (!picking) {
     tile.onclick = () => openBook(b);
     return;
@@ -218,3 +219,38 @@ $("#batchDelete").onclick = () => {
     }
   };
 };
+
+// Use a delegated gesture so a scrolled or replaced tile cannot open a stale book.
+let heldBook;
+function cancelHold(){
+  if(heldBook)clearTimeout(heldBook.timer);
+  heldBook=null;
+}
+const holdShelf=$("#shelf");
+holdShelf.addEventListener("pointerdown",e=>{
+  cancelHold();
+  const tile=e.target.closest(".tile");
+  if(!tile||!e.isPrimary||e.button!==0||picking||current||panel.open)return;
+  const id=tile.dataset.id;
+  heldBook={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+    cancelHold();
+    if(!tile.isConnected||panel.open||current||picking||document.hidden)return;
+    const top=tile.getBoundingClientRect().top;
+    picked.clear();picked.add(id);
+    picking=true;renderShelf();
+    const selected=holdShelf.querySelector(".chosen .tile");
+    if(selected){
+      window.scrollBy(0,selected.getBoundingClientRect().top-top);
+      selected.focus({preventScroll:true});
+    }
+    if(native&&prefs.haptic)native.feedback();
+  },500)};
+});
+document.addEventListener("pointermove",e=>{
+  if(heldBook&&e.pointerId===heldBook.id&&Math.hypot(e.clientX-heldBook.x,e.clientY-heldBook.y)>10)cancelHold();
+},{passive:true});
+for(const event of ["pointerup","pointercancel","scroll","visibilitychange"])
+ document.addEventListener(event,cancelHold,{capture:true,passive:true});
+window.addEventListener("blur",cancelHold);
+holdShelf.addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
+holdShelf.addEventListener("dragstart",e=>e.preventDefault());

@@ -2007,3 +2007,4 @@ dialog .roomRow input[type="checkbox"] {
     font-size: 13px;
   }
 }
+#shelf .tile,#shelf .tile *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation}
