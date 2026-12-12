@@ -380,7 +380,7 @@ button.tile {
 .tile b,
 .tile small {
   display: block;
-  padding-right: 29px;
+  padding-right: 0;
 }
 .tile small {
   color: var(--sub);
@@ -441,14 +441,6 @@ button.tile {
   height: 4px;
   bottom: 3%;
   accent-color: #f8d590;
-}
-.item .manage {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  min-width: 34px;
-  min-height: 34px;
-  background: #05161de0;
 }
 dialog {
   padding: 26px;
@@ -1123,14 +1115,6 @@ dialog .choice:has(input:disabled) {
 .turn .shine {
   opacity: 0.65;
 }
-.item .rename {
-  position: absolute;
-  right: 6px;
-  bottom: 0;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 4px;
-}
 
 /* Keep PDF canvases flush with their sheet, without grid baseline or bottom gutters. */
 .facsimile {
@@ -1210,9 +1194,6 @@ dialog .row {
 .native-app button {
   min-height: 42px;
 }
-.native-app .manage {
-  opacity: 1;
-}
 #preview {
   display: block;
   margin: auto;
@@ -1276,9 +1257,6 @@ input.edge {
     linear-gradient(90deg, #0006, #fff2 4%, #0004 7%, transparent 11%),
     linear-gradient(125deg, #fff2, transparent 50%);
 }
-.wood .rename {
-  bottom: 10px;
-}
 #shelf.compact {
   display: block;
 }
@@ -1293,7 +1271,7 @@ input.edge {
   grid-template-columns: 52px minmax(0, 1fr);
   column-gap: 17px;
   align-items: center;
-  padding-right: 42px;
+  padding-right: 0;
   border-radius: 4px;
 }
 .compact .cover {
@@ -1303,20 +1281,9 @@ input.edge {
 .compact .cover div {
   font-size: 8px;
 }
-.compact .manage {
-  opacity: 1;
-  right: 6px;
-  top: 6px;
-}
-.compact .rename {
-  bottom: 6px;
-}
 @media (hover: none) {
   .tile:hover .cover {
     transform: none;
-  }
-  .manage {
-    opacity: 1;
   }
 }
 summary {
@@ -1510,13 +1477,7 @@ body.annotate #stage article * {
 #inside h4 {
   scroll-margin-top: 22px;
 }
-@media (pointer: coarse) {
-  .manage,
-  .item .rename {
-    min-width: 40px;
-    min-height: 40px;
-  }
-}
+
 #shelfTools select,
 .roomForm select,
 #editor select {
@@ -1659,11 +1620,11 @@ dialog .roomRow input[type="checkbox"] {
   gap: 7px;
   justify-content: stretch;
   justify-items: center;
-  height: calc(100% - 40px);
+  height: 100%;
   color: #fff0bf;
   border-radius: 4px;
   text-shadow: 0 1px 2px #000;
-  padding-top: 6px;
+  padding: 6px 0 13px;
 }
 .spine .finial,
 .spine .binding {
@@ -1685,19 +1646,6 @@ dialog .roomRow input[type="checkbox"] {
     Georgia,
     serif;
   letter-spacing: 0.025em;
-}
-.spineItem button.spineInfo:has(svg) {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  min-width: 0;
-  min-height: 38px;
-  height: 38px;
-  background: none;
-  border: 0;
-  color: #ffe6ac;
-  padding: 0;
 }
 @media (hover: hover) {
   .spineItem:hover {
@@ -1744,9 +1692,6 @@ dialog .roomRow input[type="checkbox"] {
 #picked {
   color: var(--gold);
   margin-right: auto;
-}
-.pickable :is(.rename, .manage, .spineInfo) {
-  display: none;
 }
 .pickable .tile:after {
   content: "";

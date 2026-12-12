@@ -24,9 +24,7 @@ function spineTile(b, i) {
   item.innerHTML =
     '<button class="tile spine"><span class="finial" aria-hidden="true">' +
     ["✧", "❖", "✦", "◇"][seed % 4] +
-    '</span><span class="spineTitle"></span><span class="binding" aria-hidden="true"></span></button><button class="spineInfo" aria-label="Book details">' +
-    icon("more") +
-    "</button>";
+    '</span><span class="spineTitle"></span><span class="binding" aria-hidden="true"></span></button>';
   const tile = item.querySelector(".tile");
   tile.title = full;
   tile.setAttribute("aria-label", full);
@@ -34,10 +32,9 @@ function spineTile(b, i) {
   if (b.title.length > 14)
     tile.querySelector(".spineTitle").classList.add("long");
   bindTile(item, b);
-  item.querySelector(".spineInfo").onclick = () => spineInfo(b);
   return item;
 }
-function spineInfo(b) {
+function bookDetails(b) {
   popup(
     "<h2>" +
       esc(b.title) +

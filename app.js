@@ -282,9 +282,7 @@ function renderShelf() {
       esc(b.author || b.kind.toUpperCase()) +
       " · " +
       (b.percent ? b.percent + "%" : "Unread") +
-      '</small></button><button class="manage" title="Edit book" aria-label="Edit book">' +
-      icon("more") +
-      "</button>";
+      "</small></button>";
     if (prefs.view === 2) {
       const info = document.createElement("small");
       info.textContent =
@@ -294,14 +292,6 @@ function renderShelf() {
       item.querySelector(".tile").append(info);
     }
     bindTile(item, b);
-    item.querySelector(".manage").onclick = () => edit(b);
-    const rename = document.createElement("button");
-    rename.className = "rename";
-    rename.title = "Rename book";
-    rename.setAttribute("aria-label", "Rename " + b.title);
-    rename.textContent = "✎";
-    rename.onclick = () => renameBook(b);
-    item.append(rename);
     shelf.append(item);
   }
 }

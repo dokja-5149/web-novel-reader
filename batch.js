@@ -17,7 +17,14 @@ function syncSelection(books) {
   document.body.classList.toggle("picking", picking);
   updatePicked();
 }
+$("#singleDetails").onclick=()=>{
+  const book=visibleBooks.find(b=>picked.has(b.id));
+  if(!book)return;
+  setPicking(false);
+  bookDetails(book);
+};
 function updatePicked() {
+  $("#singleDetails").hidden=picked.size!==1;
   $("#picked").textContent = picked.size + " of " + visibleBooks.length;
   $("#pickAll").textContent =
     picked.size === visibleBooks.length ? "Clear all" : "Select all";
