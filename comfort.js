@@ -14,6 +14,7 @@ const defaults = {
   mode: "book",
   group:"All books",ordering:"Recent",
   face:"Reader",leading:1.55,letter:0,word:0,paragraph:0,margin:8.3,align:"start",paperColor:"#fcf4e5",inkColor:"#291c12",
+  rate:1,voice:"",follow:true,
   view:0,
   scrollRate:0,
   transition:"Curl",speed:620,

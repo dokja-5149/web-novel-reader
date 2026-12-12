@@ -43,6 +43,7 @@ function entryForm(item){
   };
 }
 function chapterTools(){
+  if(native||window.speechSynthesis){$("#sections").insertAdjacentHTML("beforebegin",'<button id="narrate">Read aloud</button>');$("#narrate").onclick=narration}
   $("#sections").insertAdjacentHTML("beforebegin",readingTime()+'<button id="searchBook">Find in book</button>');$("#searchBook").onclick=searchBook;
   if(!original()){ $("#sections").insertAdjacentHTML("beforebegin",'<button id="annotate">Select text</button>'); $("#annotate").onclick=()=>setSelectionMode(true) }
   $('#sections').insertAdjacentHTML('beforebegin','<div class="row"><button id="journal">Journal</button><button id="chapterEdit">Chapter here</button><button id="nameMark">Name bookmark</button></div>');
