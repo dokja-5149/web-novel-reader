@@ -53,7 +53,7 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>My bookshelf</h2><h4>Sort by</h4><div class="row">' +
+    '<h2>My bookshelf</h2>'+libraryViews()+'<h4>Sort by</h4><div class="row">' +
       ["Recent", "Title", "Author"]
         .map(
           (s) =>
@@ -70,6 +70,7 @@ function menu() {
       (!library.length ? "disabled" : "") +
       '>Export library</button><button id="restore">Restore library</button></div><p>Books and reading progress stay in this browser. Export a backup before clearing site data or switching devices.</p>',
   );
+  bindViews();
   for (const btn of all("[data-order]"))
     btn.onclick = () => {
       ordering = btn.dataset.order;
@@ -187,7 +188,7 @@ function renderShelf() {
   );
   $("#count").textContent = library.length;
   const shelf = $("#shelf");
-  shelf.className = library.length ? "grid" : "empty";
+  shelf.className = library.length ? ["grid","grid wood","grid compact"][prefs.view] || "grid" : "empty";
   if (!library.length) {
     shelf.innerHTML =
       '<div class="drop"><div class="upload">' +
@@ -210,7 +211,7 @@ function renderShelf() {
       ((b.title.charCodeAt(0) * 13 + b.title.length * 18) % 360) +
       '">' +
       (b.cover
-        ? '<img alt="" src="' + esc(b.cover) + '">'
+        ? '<img loading="lazy" draggable="false" alt="" src="' + esc(b.cover) + '">'
         : "<div><span>✧</span>" +
           esc(b.title) +
           "<small>" +

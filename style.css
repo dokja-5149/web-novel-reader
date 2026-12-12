@@ -1125,3 +1125,9 @@ input.edge{width:72px}
 .turn .reverse.facsimile {background:transparent}
 .darkPDF .facsimile canvas{filter:invert(1) hue-rotate(180deg)}
 .incoming{position:absolute;inset:0;display:flex;z-index:10;background:#061b20}
+#shelf.wood{gap:36px 0;padding:24px 0;background:linear-gradient(90deg,#160c08aa,transparent 15% 85%,#160c08aa),linear-gradient(#251819,#513124);box-shadow:inset 0 6px 26px #000a;border:7px ridge #724732;border-radius:8px}
+.wood .item{padding:0 clamp(14px,2vw,28px) 14px;background:linear-gradient(transparent 70%,#130a05a6)}
+.wood .item:after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:15px;background:repeating-linear-gradient(2deg,#b4754222 0 1px,transparent 2px 4px),linear-gradient(#c08751,#714329 24%,#452412 40%,#925631 79%,#3c2116);box-shadow:0 11px 14px #0008}
+.wood .cover{box-shadow:inset 8px 0 10px #0006,3px -1px #d4b997,6px 2px #28140f,10px 6px 15px #0009}
+.wood .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0006,#fff2 4%,#0004 7%,transparent 11%),linear-gradient(125deg,#fff2,transparent 50%)}
+.wood .rename{bottom:10px}
