@@ -12,6 +12,7 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
+  singlePage: false,
 };
 let prefs = { ...defaults };
 try {
@@ -35,6 +36,7 @@ const settings = [
     "Reading guide",
     "A highlight follows your pointer in Scroll mode",
   ],
+  ["", "singlePage", "Single-page book layout", "Turn one page at a time even on desktop"],
   ["", "sparks", "Click sparks", "A small flourish when you tap a page"],
   ["", "awake", "Keep screen awake", "Keep this screen on while reading"],
 ];
@@ -130,7 +132,7 @@ function comfort() {
       }
       if (k === "guide" && el.checked) prefs.mode = "scroll";
       applyComfort();
-      if (["big", "airy", "clear", "guide"].includes(k) && current) layout();
+      if (["big", "airy", "clear", "guide", "singlePage"].includes(k) && current) layout();
       if (original() && ["clear", "airy"].includes(k))
         el.previousElementSibling.querySelector("small").textContent =
           "Choose Aa → Text view to use this with a PDF.";
