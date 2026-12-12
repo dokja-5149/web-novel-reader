@@ -1139,3 +1139,4 @@ input.edge{width:72px}
 .compact .manage{opacity:1;right:6px;top:6px}
 .compact .rename{bottom:6px}
 @media (hover:none){.tile:hover .cover{transform:none}.manage{opacity:1}}
+summary{cursor:pointer;color:var(--gold);padding:14px 0}#home h2 #groupName{font:inherit;color:inherit;background:transparent;padding:0;margin:0}

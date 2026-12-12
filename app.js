@@ -2,7 +2,7 @@ const panel = $("#panel");
 let timer,
   resizeTimer,
   library = [],
-  ordering = "Recent";
+  ordering = prefs.ordering;
 function notify(text) {
   clearTimeout(timer);
   const toast = $("#toast");
@@ -53,8 +53,8 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>My bookshelf</h2>'+libraryViews()+'<h4>Sort by</h4><div class="row">' +
-      ["Recent", "Title", "Author"]
+    '<h2>My bookshelf</h2>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
+      ["Recent","Title","Author","Added","Opened","Progress","Status"]
         .map(
           (s) =>
             '<button class="' +
@@ -71,9 +71,11 @@ function menu() {
       '>Export library</button><button id="restore">Restore library</button></div><p>Books and reading progress stay in this browser. Export a backup before clearing site data or switching devices.</p>',
   );
   bindViews();
+  $("#bulk").onclick=bulk;
+  $('[data-pref="group"]').onchange=e=>{prefs.group=e.target.value;savePrefs();renderShelf();panel.close()};
   for (const btn of all("[data-order]"))
     btn.onclick = () => {
-      ordering = btn.dataset.order;
+      ordering = prefs.ordering = btn.dataset.order;savePrefs();
       renderShelf();
       panel.close();
     };
@@ -92,6 +94,7 @@ async function edit(old = null) {
       '"></label><label>Author<input name="author" value="' +
       esc(b.author) +
       '"></label><label>Cover image<input type="file" accept="image/*" name="art"></label>' +
+      metadataForm(b)+
       (story
         ? '<label>Story<small>Start a chapter with # followed by a space and a title.</small><textarea required name="text" placeholder="# Chapter One">' +
           esc(originalFile ? await originalFile.text() : "") +
@@ -114,6 +117,7 @@ async function edit(old = null) {
     e.preventDefault();
     const data = new FormData(e.target);
     b.title = data.get("title").trim();
+    readMetadata(data,b);
     b.author = data.get("author").trim();
     if (!b.title || (story && !data.get("text").trim())) {
       alert("Please fill in the title and story.");
@@ -178,14 +182,8 @@ async function refresh() {
 }
 function renderShelf() {
   const search = $("#query").value.trim().toLowerCase();
-  const books = library.filter((b) =>
-    (b.title + " " + b.author + " " + b.kind).toLowerCase().includes(search),
-  );
-  books.sort((a, b) =>
-    ordering === "Recent"
-      ? b.last - a.last
-      : a[ordering.toLowerCase()].localeCompare(b[ordering.toLowerCase()]),
-  );
+  const books=filterBooks(search);
+  $("#groupName").textContent=prefs.group==="All books"?"My bookshelf":prefs.group;
   $("#count").textContent = library.length;
   const shelf = $("#shelf");
   shelf.className = library.length ? ["grid","grid wood","grid compact"][prefs.view] || "grid" : "empty";

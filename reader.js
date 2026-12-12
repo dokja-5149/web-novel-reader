@@ -111,6 +111,8 @@ async function openBook(b) {
   sourceText = data.text;
   chapters = data.toc;
   current.last = Date.now();
+  current.opened=current.last;
+  if(!current.status||current.status==="Plan to Read")current.status="Currently Reading";
   $("#name").textContent = b.title;
   document.title = b.title + " · Novelume";
   $("#home").hidden = true;

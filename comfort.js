@@ -12,6 +12,7 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
+  group:"All books",ordering:"Recent",
   view:0,
   scrollRate:0,
   transition:"Curl",speed:620,
