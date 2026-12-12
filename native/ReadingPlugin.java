@@ -27,4 +27,46 @@ public class ReadingPlugin extends Plugin {
             call.resolve();
         });
     }
+    private android.speech.tts.TextToSpeech speech;
+    private volatile boolean ready;
+    @Override public void load() {
+        speech = new android.speech.tts.TextToSpeech(getContext(), status -> ready = status == 0);
+        speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            public void onStart(String id) {}
+            public void onDone(String id) { finished(id, false); }
+            public void onError(String id) { finished(id, true); }
+        });
+    }
+    private void finished(String id, boolean error) {
+        JSObject data = new JSObject();
+        data.put("id", id);
+        data.put("error", error);
+        notifyListeners("finished", data);
+    }
+    @PluginMethod public void voices(PluginCall call) {
+        JSArray list = new JSArray();
+        if (ready && speech.getVoices() != null)
+            for (android.speech.tts.Voice voice : speech.getVoices())
+                if (!voice.isNetworkConnectionRequired()) list.put(voice.getName());
+        JSObject result = new JSObject();
+        result.put("names", list);
+        call.resolve(result);
+    }
+    @PluginMethod public void read(PluginCall call) {
+        if (!ready || speech.getVoices() == null) { call.reject("Install an offline voice in Android settings."); return; }
+        for (android.speech.tts.Voice voice : speech.getVoices())
+            if (!voice.isNetworkConnectionRequired() && voice.getName().equals(call.getString("voice"))) {
+                speech.setVoice(voice);
+                speech.setSpeechRate(call.getDouble("rate", 1.0).floatValue());
+                if (speech.speak(call.getString("text"), 0, null, call.getString("id")) == 0) call.resolve();
+                else call.reject("Voice unavailable");
+                return;
+            }
+        call.reject("Select an installed offline voice.");
+    }
+    @PluginMethod public void silence(PluginCall call) { speech.stop(); call.resolve(); }
+    @Override protected void handleOnDestroy() {
+        if (speech != null) { speech.stop(); speech.shutdown(); }
+        super.handleOnDestroy();
+    }
 }
