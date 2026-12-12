@@ -1,4 +1,4 @@
-const layouts = ["Classic Grid", "Realistic Bookshelf", "Compact List"];
+const layouts = ["Classic Grid", "Realistic Bookshelf", "Compact List","Spine Shelf"];
 function libraryViews() {
   return (
     '<h4>Library view</h4><div class="row">' +

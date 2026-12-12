@@ -364,7 +364,7 @@ stage.onpointermove = (e) => ($("#guide").style.top = e.clientY - 19 + "px");
 function acceptableSetting(key, value) {
   if (typeof value !== typeof defaults[key]) return false;
   const bounds = {
-    view: [0, 2],
+    view: [0, 3],
     size: [13, 36],
     zoom: [1, 2.5],
     leading: [1, 2.5],

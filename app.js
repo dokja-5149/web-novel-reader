@@ -247,6 +247,7 @@ function renderShelf() {
     prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
+  if(prefs.view===3 && books.length){renderSpines(books);return}
   shelf.className = activeBooks().length
     ? ["grid", "grid wood", "grid compact"][prefs.view] || "grid"
     : "empty";
