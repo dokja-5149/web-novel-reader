@@ -38,6 +38,7 @@ const settings = [
   ["", "sparks", "Click sparks", "A small flourish when you tap a page"],
   ["", "awake", "Keep screen awake", "Keep this screen on while reading"],
 ];
+let wakeMessage = "";
 let lock = null,
   requesting = false;
 async function wake() {
@@ -51,6 +52,11 @@ async function wake() {
   requesting = true;
   try {
     lock = await navigator.wakeLock.request("screen");
+    wakeMessage = "";
+    const toggle = $('[data-setting="awake"]');
+    if (toggle)
+      toggle.previousElementSibling.querySelector("small").textContent =
+        "Screen wake lock active while reading.";
     if (!wanted()) {
       await lock.release();
       lock = null;
@@ -60,7 +66,13 @@ async function wake() {
     savePrefs();
     notify("Screen wake lock is unavailable.");
     const el = $('[data-setting="awake"]');
-    if (el) el.checked = false;
+    wakeMessage =
+      "This browser declined the screen wake lock. Check power saving and browser permissions.";
+    if (el) {
+      el.checked = false;
+      el.previousElementSibling.querySelector("small").textContent =
+        wakeMessage;
+    }
   } finally {
     requesting = false;
   }
@@ -120,15 +132,24 @@ function comfort() {
       applyComfort();
       if (["big", "airy", "clear", "guide"].includes(k) && current) layout();
       if (original() && ["clear", "airy"].includes(k))
-        notify("Use Aa → Text view for PDF typography.");
+        el.previousElementSibling.querySelector("small").textContent =
+          "Choose Aa → Text view to use this with a PDF.";
     };
   const keep = $('[data-setting="awake"]');
+  if (wakeMessage)
+    keep.previousElementSibling.querySelector("small").textContent =
+      wakeMessage;
+  keep.addEventListener("change", () => {
+    keep.previousElementSibling.querySelector("small").textContent =
+      "Keep this screen on while reading";
+  });
   if (!navigator.wakeLock) {
     keep.disabled = true;
     keep.previousElementSibling.querySelector("small").textContent =
       "Unavailable in this browser";
   }
   $("#reset").onclick = () => {
+    wakeMessage = "";
     prefs = { ...defaults };
     applyComfort();
     layout();
@@ -224,6 +245,10 @@ function appearance() {
               "\n\n";
           }
           if (!hasText) {
+            btn.closest(
+              ".row",
+            ).nextElementSibling.nextElementSibling.textContent =
+              "This PDF has no selectable text. Use page zoom instead.";
             notify("This PDF has no selectable text. Use page zoom.");
             return;
           }
