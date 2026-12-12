@@ -147,6 +147,26 @@ async function edit(old = null) {
     await refresh();
   };
 }
+function renameBook(book) {
+  popup('<h2>Rename book</h2><form id="renameForm"><label>Book name<input name="title" required maxlength="180" value="' + esc(book.title) + '"></label><button class="primary">Save name</button></form>');
+  $("#renameForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const title = new FormData(e.target).get("title").trim();
+    if (!title) return;
+    const latest = (await listBooks()).find(b => b.id === book.id);
+    if (!latest) return;
+    latest.title = title;
+    await saveMeta(latest);
+    panel.close();
+    await refresh();
+    notify("Book renamed");
+  };
+}
+window.novelumeBack = () => {
+  if (panel.open) { panel.close(); return true; }
+  if (current) { leave(); return true; }
+  return false;
+};
 async function refresh() {
   library = await listBooks();
   renderShelf();
@@ -205,6 +225,13 @@ function renderShelf() {
       "</button>";
     item.querySelector(".tile").onclick = () => openBook(b);
     item.querySelector(".manage").onclick = () => edit(b);
+    const rename = document.createElement("button");
+    rename.className = "rename";
+    rename.title = "Rename book";
+    rename.setAttribute("aria-label", "Rename " + b.title);
+    rename.textContent = "✎";
+    rename.onclick = () => renameBook(b);
+    item.append(rename);
     shelf.append(item);
   }
 }
@@ -286,7 +313,7 @@ document.onkeydown = (e) => {
   if (e.key === "Home") go(0);
   if (e.key === "End") go(total() - 1);
   if (e.key === "b") bookmark();
-  if (e.key === "Escape" && !document.fullscreenElement) leave();
+  if ((e.key === "Escape" || e.key === "Backspace") && !document.fullscreenElement) { e.preventDefault(); leave(); }
 };
 function queueLayout() {
   clearTimeout(resizeTimer);
