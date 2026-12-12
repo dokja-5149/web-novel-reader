@@ -61,6 +61,7 @@ async function paint(page, n) {
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    canvas.style.aspectRatio = bitmap.width + " / " + bitmap.height;
     canvas.setAttribute("aria-label", "PDF page " + (n + 1));
     page.append(canvas);
   } catch {
@@ -136,7 +137,7 @@ function measure() {
   const w = Math.max(50, stage.clientWidth - 14),
     h = Math.max(100, stage.clientHeight - 12),
     r = original() ? ratio : 0.725;
-  columns = scrolling() || zoomed() || w < 740 || w < 1.42 * r * h ? 1 : 2;
+  columns = scrolling() || zoomed() || prefs.singlePage || w < 740 || w < 1.42 * r * h ? 1 : 2;
   pageW = Math.floor(
     scrolling()
       ? Math.min(w, original() ? 910 : 780)
