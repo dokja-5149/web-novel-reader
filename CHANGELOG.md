@@ -1,5 +1,13 @@
 # Novelume change history
 
+## 2.2.0 · Android code 6
+
+- Hold a cover, list row or spine to select it and access all book actions. Movement cancels the hold.
+- My Books is the default destination for unfiled books. Existing IDs and progress stay intact. Choose a library for one file, an entire batch or individual files before importing.
+- Back links connect the chapter drawer, search, read aloud, annotation tools and journal. Compact journal entries keep page and edit controls on one line.
+- Selecting the current chapter preserves the current view. Other visited chapters have saved positions, including page offsets in Scroll mode. Repagination can shift the visible line.
+- Added import, journal, resume and touch gesture regression tests.
+
 ## 2.1.1 · Android code 5
 
 - Moved library switching, shelf styles, spine density and selection to Sort. Select one book and open Details to rename, edit, export or delete it.
