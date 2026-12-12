@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.dokja5149.novelume",
+  "appName": "Novelume",
+  "webDir": "android-web",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable",
+    "backgroundColor": "#061b20"
+  }
+}
