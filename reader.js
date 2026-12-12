@@ -502,7 +502,7 @@ function contents(showMarks = false) {
       <button id="showChapters" aria-controls="sections">${icon("list")} Chapters</button>
       <button id="showMarks" aria-controls="marks">${icon("mark")} Bookmarks</button>
     </div>
-    <div id="chapterList"><div class="tocAction"><small>${chapters.length===1?"1 chapter":chapters.length?chapters.length+" chapters":"Current book"}</small><button id="chapterEdit">${icon("plus")} Chapter here</button></div><div id="sections"></div></div>
+    <div id="chapterList"><div class="tocAction"><small>${chapters.length<=1?"Page "+(index+1)+" of "+total():chapters.length+" chapters"}</small><button id="chapterEdit">${icon("plus")} Chapter here</button></div><div id="sections"></div></div>
     <div id="bookmarkList"><div class="tocAction"><small>${current.marks.length} saved</small><button id="nameMark">${icon("pen")} Name bookmark</button></div><div id="marks"></div></div>`,
     "drawer contentsDrawer",
   );
