@@ -53,7 +53,7 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>My bookshelf</h2>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
+    '<h2>My bookshelf</h2>'+'<button id="stats">Reading history</button>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
       ["Recent","Title","Author","Added","Opened","Progress","Status"]
         .map(
           (s) =>
@@ -71,6 +71,7 @@ function menu() {
       '>Export library</button><button id="restore">Restore library</button></div><p>Books and reading progress stay in this browser. Export a backup before clearing site data or switching devices.</p>',
   );
   bindViews();
+  $("#stats").onclick=dashboard;
   $("#bulk").onclick=bulk;
   $('[data-pref="group"]').onchange=e=>{prefs.group=e.target.value;savePrefs();renderShelf();panel.close()};
   for (const btn of all("[data-order]"))

@@ -108,6 +108,7 @@ async function openBook(b) {
   }
   doc = loaded;
   current = b;
+  session=null;lastTick=activity=Date.now();
   useBookSettings(b);
   sourceText = data.text;
   baseChapters=data.toc;rebuildChapters();
