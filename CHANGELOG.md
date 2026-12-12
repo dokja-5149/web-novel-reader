@@ -1,5 +1,12 @@
 # Novelume change history
 
+## 2.1.1 · Android code 5
+
+- Moved library switching, shelf styles, spine density and selection to Sort. Select one book and open Details to rename, edit, export or delete it.
+- Separated chapters and bookmarks into tabs. Added compact reading shortcuts, page numbers and a current chapter indicator. Fixed links to headings after skipped whitespace.
+- Replaced raw voice identifiers with language names, regional variants and speaker numbers. Existing voice IDs remain usable for playback.
+- Added desktop and mobile navigation tests with simulated speech providers.
+
 ## 2.1.0 · Android code 4
 
 - Switch libraries without duplicating files. Existing books remain under Unassigned. Import, create, rename, merge, move or remove library names.
