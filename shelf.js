@@ -102,6 +102,7 @@ function filterBooks(search) {
       .includes(search),
   );
   const visible = list.filter((b) => {
+    if (prefs.facet && !facets(b).includes(prefs.facet)) return false;
     switch (prefs.group) {
       case "Continue Reading":
         return (
@@ -141,6 +142,11 @@ function filterBooks(search) {
       }[by],
   );
 }
+function facets(book) {
+  return ["collection", "folder", "series", "category", "genre"]
+    .filter((k) => book[k])
+    .map((k) => k + " · " + book[k]);
+}
 function groups() {
   return (
     field("group", "Show", [
@@ -150,7 +156,12 @@ function groups() {
       "Recently added",
       "Recently opened",
       ...statuses,
-    ]) + '<button id="bulk">Manage collections</button>'
+    ]) +
+    field("facet", "Organized by", [
+      "",
+      ...new Set(library.flatMap(facets).sort()),
+    ]) +
+    '<button id="bulk">Manage collections</button>'
   );
 }
 function bulk() {

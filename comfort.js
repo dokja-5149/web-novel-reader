@@ -35,6 +35,7 @@ const defaults = {
   volume: 25,
   rustle: 0,
   numberStyle: "Page and percent",
+  facet: "",
   view: 0,
   scrollRate: 0,
   transition: "Curl",
@@ -214,6 +215,8 @@ function comfort() {
   $("#reset").onclick = () => {
     wakeMessage = "";
     prefs = { ...defaults };
+    ordering = prefs.ordering;
+    renderShelf();
     applyComfort();
     layout();
     comfort();

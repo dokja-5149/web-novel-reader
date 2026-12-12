@@ -81,8 +81,18 @@ function menu() {
   $("#stats").onclick = dashboard;
   $("#skyButton").onclick = constellation;
   $("#bulk").onclick = bulk;
+  const facet = $('[data-pref="facet"]');
+  facet.options[0].value = "";
+  facet.options[0].textContent = "Any folder or group";
+  facet.onchange = () => {
+    prefs.facet = facet.value;
+    savePrefs();
+    renderShelf();
+    panel.close();
+  };
   $('[data-pref="group"]').onchange = (e) => {
     prefs.group = e.target.value;
+    prefs.facet = "";
     savePrefs();
     renderShelf();
     panel.close();
@@ -216,13 +226,18 @@ window.novelumeBack = () => {
 };
 async function refresh() {
   library = await listBooks();
+  ordering = prefs.ordering;
+  if (prefs.facet && !library.some((b) => facets(b).includes(prefs.facet))) {
+    prefs.facet = "";
+    savePrefs();
+  }
   renderShelf();
 }
 function renderShelf() {
   const search = $("#query").value.trim().toLowerCase();
   const books = filterBooks(search);
   $("#groupName").textContent =
-    prefs.group === "All books" ? "My bookshelf" : prefs.group;
+    prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
   $("#count").textContent = library.length;
   const shelf = $("#shelf");
   shelf.className = library.length
