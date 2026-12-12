@@ -130,9 +130,11 @@ async function narration() {
       '<label class="choice">Language<select id="voiceLanguage"></select></label><label class="choice">Voice<select id="voiceVariant"></select></label>' +
       field("rate", "Speed", 'min="0.5" max="2" step="0.1"') +
       field("follow", "Highlight sentence in text view") +
-      '<p>Pause and resume at sentence boundaries.'+(native?'':' Browser voices may use online services.')+'</p><div class="row"><button id="play">Read here</button><button id="pause">' +
-      (speaking ? "Pause" : "Resume") +
-      '</button><button id="rewind">Previous</button><button id="forward">Next</button><button id="silence">Stop</button></div>',
+      '<div class="playback"><button class="primary" id="play">'+icon("play")+'Read from here</button>'+
+      (narratedPage>=0?'<button id="pause">'+icon(speaking?"pause":"play")+(speaking?"Pause":"Resume")+'</button>':'')+
+      '</div><div class="transport"><button id="rewind" title="Previous sentence">'+icon("back")+'Previous</button><button id="silence">'+icon("stop")+'Stop</button><button id="forward" title="Next sentence">Next'+icon("next")+'</button></div>'+
+      '<small>Pause and resume at sentence boundaries.'+(native?'':' Browser voices may use online services.')+'</small>',
+      "voiceMenu"
   );
   bindVoices(voices);
   if(!native){
@@ -155,7 +157,7 @@ async function narration() {
     panel.close();
     say(index);
   };
-  $("#pause").onclick = () => {
+  if($("#pause"))$("#pause").onclick = () => {
     panel.close();
     if (speaking) stopVoice(false);
     else say(narratedPage < 0 ? index : narratedPage, line);

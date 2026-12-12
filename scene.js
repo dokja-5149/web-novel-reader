@@ -1,6 +1,9 @@
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
+  play:"M6 4v16l13-8z",
+  pause:"M8 5v14M16 5v14",
+  stop:"M5 5h14v14H5z",
   audio:"M3 14v-2a9 9 0 0 1 18 0v2 M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2z M21 14a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2z",
   journal:"M6 3h14v18H6z M3 7h5M3 12h5M3 17h5M11 8h6M11 12h4",
   highlight:"M5 17l-2 4h5l1-2m-4-2 5 2 11-11-5-5zM12 7l5 5M12 21h9",

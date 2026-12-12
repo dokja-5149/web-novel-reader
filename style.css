@@ -1806,3 +1806,8 @@ dialog .roomRow input[type="checkbox"] {
 @media(max-width:370px){.contentsDrawer{padding-inline:12px}#bookTools button{font-size:12px}.tocSwitch button{font-size:14px}}
 .tocSwitch button{flex:1}#panel .tocEntry{width:100%;text-align:left;overflow-wrap:anywhere}
 #voiceLanguage,#voiceVariant{max-width:65%;width:65%;min-width:0}
+.voiceMenu .playback,.voiceMenu .transport{display:flex;gap:6px;margin:10px 0}
+.voiceMenu :is(.playback,.transport) button{flex:auto;padding:6px 8px;font-size:14px;gap:4px;border-radius:12px}
+.voiceMenu .transport svg,.voiceMenu .playback svg{width:15px;height:15px}
+.voiceMenu small{padding-top:6px}
+@media(max-width:390px){.voiceMenu{padding:22px 15px}.voiceMenu .transport button{padding-inline:4px;font-size:13px}}
