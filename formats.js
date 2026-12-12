@@ -166,6 +166,7 @@ async function fileDigest(file) {
   return Array.from(bytes, (v) => v.toString(16).padStart(2, "0")).join("");
 }
 async function importBooks(files) {
+  const destination=prefs.room==="*"?"":prefs.room;
   const known = await listBooks();
   panel.close();
   for (const file of files) {
@@ -174,6 +175,7 @@ async function importBooks(files) {
       if (!["pdf", "txt", "epub", "md"].includes(kind))
         throw Error("Choose a PDF, EPUB, TXT or Markdown file.");
       const b = newBook(file.name.replace(/\.[^.]+$/, ""), kind);
+      b.room=destination;
       notify("Adding " + file.name + "…");
       if (crypto.subtle) {
         b.digest = await fileDigest(file);

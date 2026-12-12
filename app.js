@@ -116,6 +116,7 @@ function menu() {
 }
 async function edit(old = null) {
   const b = old ? structuredClone(old) : newBook("", "story");
+  if(!old)b.room=prefs.room==="*"?"":prefs.room;
   const story = b.kind === "story",
     originalFile = old ? await getFile(b.id) : null;
   popup(
@@ -126,6 +127,7 @@ async function edit(old = null) {
       '"></label><label>Author<input name="author" value="' +
       esc(b.author) +
       '"></label><label>Cover image<input type="file" accept="image/*" name="art"></label>' +
+      '<label>Library<select id="bookRoom" name="room">'+roomOptions(b.room||"")+'</select></label>'+
       metadataForm(b) +
       (story
         ? '<label>Story<small>Start a chapter with # followed by a space and a title.</small><textarea required name="text" placeholder="# Chapter One">' +
@@ -150,6 +152,7 @@ async function edit(old = null) {
     const data = new FormData(e.target);
     b.title = data.get("title").trim();
     readMetadata(data, b);
+    b.room=data.get("room");
     b.author = data.get("author").trim();
     if (!b.title || (story && !data.get("text").trim())) {
       alert("Please fill in the title and story.");
