@@ -193,7 +193,7 @@ function releaseFold(commit = true) {
   f.raf = requestAnimationFrame(tick);
 }
 function turn(dir) {
-  if (!current || folding) return;
+  if (!current || folding || selecting || panel.open) return;
   if (scrolling()) {
     stage.scrollBy({
       top: dir * stage.clientHeight * 0.88,

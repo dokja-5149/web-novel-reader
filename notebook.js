@@ -282,6 +282,7 @@ function paintRanges() {
 }
 function setSelectionMode(enabled) {
   selecting = enabled;
+  nativeControls();
   document.body.classList.toggle("annotate", enabled);
   $("#selectionTools").hidden = !enabled;
   getSelection().removeAllRanges();

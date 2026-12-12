@@ -85,11 +85,16 @@ async function openBook(b) {
   const token = ++revision;
   notify("Opening " + b.title + "…");
   const file = await getFile(b.id);
+  if (token !== revision) return;
   if (!file) throw Error("File is missing from browser storage.");
   let data,
     loaded = null;
   if (b.kind === "pdf") {
     loaded = await pdfDocument(file);
+    if (token !== revision) {
+      loaded.destroy();
+      return;
+    }
     const view = (await loaded.getPage(1)).getViewport({ scale: 1 });
     ratio = Math.max(0.42, Math.min(2, view.width / view.height));
     data = { toc: await outline(loaded), text: "" };
@@ -111,6 +116,10 @@ async function openBook(b) {
         length += part.length;
       }
       data.text = parts.join("");
+      if (token !== revision) {
+        loaded.destroy();
+        return;
+      }
       pdfOffsets = offsets;
       pdfText = data.text;
     }
@@ -153,6 +162,7 @@ async function openBook(b) {
 }
 async function leave() {
   if (current) saveMeta(current);
+  clearTimeout(resizeTimer);
   stopVoice();
   matches = [];
   searchTerm = "";
