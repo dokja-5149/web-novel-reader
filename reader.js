@@ -110,7 +110,7 @@ async function openBook(b) {
   current = b;
   useBookSettings(b);
   sourceText = data.text;
-  chapters = data.toc;
+  baseChapters=data.toc;rebuildChapters();
   current.last = Date.now();
   current.opened=current.last;
   if(!current.status||current.status==="Plan to Read")current.status="Currently Reading";
@@ -390,6 +390,7 @@ function contents() {
     '<h2>Chapters</h2><div id="sections"></div><h3>Bookmarks</h3><div id="marks"></div>',
     "drawer",
   );
+  chapterTools();
   function row(host, label, at) {
     const btn = document.createElement("button");
     btn.textContent = label;
@@ -402,7 +403,7 @@ function contents() {
   if (!chapters.length) row("#sections", current.title, 0);
   for (const c of chapters) row("#sections", c.name, c.at);
   for (const at of [...current.marks].sort((a, b) => a - b))
-    row("#marks", "Page " + (locationIndex(at) + 1), at);
+    row("#marks", (current.labels?.[at]||"")+" · Page " + (locationIndex(at) + 1), at);
   if (!current.marks.length)
     $("#marks").textContent = "Use the bookmark icon to save your place.";
 }
