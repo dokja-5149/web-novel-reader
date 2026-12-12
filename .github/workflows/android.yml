@@ -1,0 +1,45 @@
+name: Novelume Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false @capacitor/core@7.4.3 @capacitor/android@7.4.3 @capacitor/cli@7.4.3
+      - run: |
+          mkdir -p android-web
+          cp dist/Novelume.html android-web/index.html
+          npx cap add android
+          npx cap sync android
+          cp native/MainActivity.java android/app/src/main/java/io/github/dokja5149/novelume/MainActivity.java
+      - run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Novelume.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Novelume-Android
+          path: Novelume.apk
+      - name: Publish Android installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-${GITHUB_RUN_NUMBER}" Novelume.apk --target "$GITHUB_SHA" --title "Novelume Android build ${GITHUB_RUN_NUMBER}" --notes "Installable Android debug APK with native system bar spacing."
