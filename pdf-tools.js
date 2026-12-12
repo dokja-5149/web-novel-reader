@@ -41,3 +41,35 @@ async function cropMenu(){
   $('#uncrop').onclick=()=>apply({});
   preview();
 }
+function adjustZoom(scale){
+  if(!original()||folding)return;
+  const x=(stage.scrollLeft+stage.clientWidth/2)/pageW,y=(stage.scrollTop+stage.clientHeight/2)/(pageH+12)-index;
+  prefs.zoom=Math.max(1,Math.min(2.5,Math.round(scale*100)/100));
+  savePrefs();
+  layout();
+  if(zoomed())stage.scrollTo(x*pageW-stage.clientWidth/2,scrolling()?(index+y)*(pageH+12)-stage.clientHeight/2:Math.max(0,(pageH-stage.clientHeight)/2));
+}
+stage.addEventListener('wheel',e=>{
+  if(original()&&(e.ctrlKey||e.metaKey)){e.preventDefault();adjustZoom(prefs.zoom-Math.sign(e.deltaY)*.1)}
+},{passive:false});
+let pinch;
+const spanOf=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+stage.addEventListener('touchstart',e=>{
+  if(original()&&e.touches.length===2){
+    e.preventDefault(); pointer=null;
+    if(folding&&!folding.raf)finishFold();
+    pinch={start:spanOf(e.touches),scale:prefs.zoom};
+  }
+},{passive:false});
+stage.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length!==2)return;
+  e.preventDefault();
+  pinch.next=Math.max(1,Math.min(2.5,pinch.scale*spanOf(e.touches)/pinch.start));
+  stage.firstElementChild.style.scale=pinch.next/pinch.scale;
+},{passive:false});
+stage.ontouchend=stage.ontouchcancel=()=>{
+  if(!pinch)return;
+  if(stage.firstElementChild)stage.firstElementChild.style.scale='';
+  if(pinch.next)adjustZoom(pinch.next);
+  pinch=null;
+};
