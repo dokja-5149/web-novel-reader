@@ -1,7 +1,7 @@
 {
   "name": "novelume",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {"build":"node build.mjs"},
   "dependencies": {
     "@fontsource/atkinson-hyperlegible":"5.2.5",

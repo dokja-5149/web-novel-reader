@@ -28,6 +28,7 @@ jobs:
           cp dist/Novelume.html android-web/index.html
           npx cap add android
           npx cap sync android
+          sed -i 's/versionCode 1$/versionCode 2/;s/versionName "1.0"/versionName "2.0.0"/' android/app/build.gradle
           sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>|' android/app/src/main/AndroidManifest.xml
           cp native/*.java android/app/src/main/java/io/github/dokja5149/novelume/
       - name: Install custom launcher icon
@@ -56,6 +57,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Novelume.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Novelume.apk > badging.txt
           grep "package: name='io.github.dokja5149.novelume'" badging.txt
+          grep "versionCode='2' versionName='2.0.0'" badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Novelume-Android
