@@ -330,3 +330,11 @@ document.fonts.ready.then(() => {
 });
 applyComfort();
 refresh();
+
+if (window.Capacitor?.isNativePlatform?.()) {
+  document.body.classList.add("native-app");
+  const editable = target => target instanceof Element && !!target.closest('input, textarea, [contenteditable="true"]');
+  document.addEventListener("contextmenu", e => { if (!editable(e.target)) e.preventDefault(); });
+  document.addEventListener("selectstart", e => { if (!editable(e.target)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (!editable(e.target)) e.preventDefault(); });
+}
