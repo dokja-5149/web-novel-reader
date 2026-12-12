@@ -17,6 +17,7 @@ function roomOptions(selected, names=rooms,includeAll=false){
  return options.map(name=>'<option value="'+esc(name)+'" '+(selected===name?'selected':'')+'>'+esc(name==="*"?"All libraries":name||"Unassigned")+'</option>').join("");
 }
 function switchRoom(name){
+ picking=false;picked.clear();
  prefs.room=name;
  prefs.group="All books";prefs.facet="";
  $("#query").value="";

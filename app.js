@@ -213,6 +213,7 @@ window.novelumeBack = () => {
     panel.close();
     return true;
   }
+  if(!current&&picking){setPicking(false);return true;}
   if (selecting) {
     setSelectionMode(false);
     return true;
@@ -243,6 +244,7 @@ function renderShelf() {
   drawRooms();
   const search = $("#query").value.trim().toLowerCase();
   const books = filterBooks(search);
+  syncSelection(books);
   $("#groupName").textContent =
     prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
   $("#count").textContent = books.length;
@@ -300,7 +302,7 @@ function renderShelf() {
         (b.opened ? new Date(b.opened).toLocaleDateString() : "Never opened");
       item.querySelector(".tile").append(info);
     }
-    item.querySelector(".tile").onclick = () => openBook(b);
+    bindTile(item,b);
     item.querySelector(".manage").onclick = () => edit(b);
     const rename = document.createElement("button");
     rename.className = "rename";

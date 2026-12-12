@@ -11,7 +11,7 @@ function spineTile(b,i){
  const tile=item.querySelector(".tile");
  tile.title=full;tile.setAttribute("aria-label",full);
  tile.querySelector(".spineTitle").textContent=b.title;
- tile.onclick=()=>openBook(b);
+ bindTile(item,b);
  item.querySelector(".spineInfo").onclick=()=>spineInfo(b);
  return item;
 }

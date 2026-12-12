@@ -1,0 +1,87 @@
+let picking=false,visibleBooks=[];
+const picked=new Set();
+function setPicking(on){
+ picking=on;picked.clear();renderShelf();
+}
+function syncSelection(books){
+ visibleBooks=books;
+ const available=new Set(books.map(b=>b.id));
+ for(const id of picked)if(!available.has(id))picked.delete(id);
+ $("#selectBooks").disabled=!books.length&&!picking;
+ $("#selectBooks").textContent=picking?"Cancel":"Select";
+ $("#selectionBar").hidden=!picking;
+ document.body.classList.toggle("picking",picking);
+ updatePicked();
+}
+function updatePicked(){
+ $("#picked").textContent=picked.size+" of "+visibleBooks.length;
+ $("#pickAll").textContent=picked.size===visibleBooks.length?"Clear all":"Select all";
+ $("#pickAll").disabled=!visibleBooks.length;
+ for(const el of all("#selectionBar [data-requires-selection],#batchEdit"))el.disabled=!picked.size;
+}
+function bindTile(item,b){
+ const tile=item.querySelector(".tile");
+ if(!picking){tile.onclick=()=>openBook(b);return}
+ item.classList.add("pickable");
+ function update(){
+   item.classList.toggle("chosen",picked.has(b.id));
+   tile.setAttribute("aria-pressed",String(picked.has(b.id)));
+   tile.setAttribute("aria-label","Select "+b.title);
+ }
+ tile.onclick=()=>{
+   if(picked.has(b.id))picked.delete(b.id);else picked.add(b.id);
+   update();updatePicked();
+ };
+ update();
+}
+$("#selectBooks").onclick=()=>setPicking(!picking);
+$("#cancelPick").onclick=()=>setPicking(false);
+$("#pickAll").onclick=()=>{
+ if(picked.size===visibleBooks.length)picked.clear();
+ else visibleBooks.forEach(b=>picked.add(b.id));
+ renderShelf();
+};
+document.addEventListener("keydown",e=>{
+ if(!picking||panel.open||current||e.target.matches("input,textarea,select"))return;
+ if(e.key==="Escape")setPicking(false);
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){
+   e.preventDefault();visibleBooks.forEach(b=>picked.add(b.id));renderShelf();
+ }
+});
+// Read each record in the same transaction as the write to retain recent progress.
+async function editSelected(ids,apply){
+ await transaction(["books"],store=>{
+  for(const id of ids){
+   const request=store.get(id);
+   request.onsuccess=()=>{
+     const book=request.result;
+     if(!book)return;
+     apply(book);
+     store.put(book,id);
+   };
+  }
+ });
+}
+async function finishBatch(message){
+ picking=false;picked.clear();panel.close();
+ await refresh();notify(message);
+}
+$("#batchEdit").onclick=()=>{
+ const ids=[...picked];
+ popup('<h2>Edit '+ids.length+' books</h2><form id="batchForm" class="roomForm"><label>Reading status<select name="status"><option value="">Keep current</option>'+statuses.map(s=>'<option>'+esc(s)+'</option>').join("")+'</select></label>'+["favorite","pinned"].map(key=>'<label>'+(key==="favorite"?"Favourite":"Pinned")+'<select name="'+key+'"><option value="">Keep current</option><option value="yes">Yes</option><option value="no">No</option></select></label>').join("")+'<label>Collection<input name="collection" placeholder="Leave unchanged"></label><label class="choice">Clear collection<input type="checkbox" name="clear"></label><button class="primary">Apply changes</button></form>');
+ $("#batchForm").onsubmit=async e=>{
+   e.preventDefault();
+   const data=new FormData(e.target);
+   await editSelected(ids,b=>{
+     const status=data.get("status");
+     if(status){
+       b.status=status;
+       if(status==="Completed")b.completed ||=Date.now();else delete b.completed;
+     }
+     for(const key of ["favorite","pinned"])if(data.get(key))b[key]=data.get(key)==="yes";
+     if(data.has("clear"))b.collection="";
+     else if(data.get("collection").trim())b.collection=data.get("collection").trim();
+   });
+   await finishBatch(ids.length+" books updated");
+ };
+};

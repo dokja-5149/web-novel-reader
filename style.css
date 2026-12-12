@@ -1567,3 +1567,12 @@ dialog .roomRow input[type=checkbox]{width:23px;height:23px;flex:none;accent-col
  .spineRow:after{left:-6px;right:-6px}
  .spineCase[data-cols="10"] .spineTitle{font-size:13px}
 }
+#selectionBar{position:sticky;top:8px;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding:11px 14px;background:#0c3339;border:1px solid #d7b97d88;border-radius:18px;box-shadow:0 8px 23px #0006}
+#picked{color:var(--gold);margin-right:auto}
+.pickable :is(.rename,.manage,.spineInfo){display:none}
+.pickable .tile:after{content:"";position:absolute;right:4px;top:5px;width:22px;height:22px;border-radius:50%;border:1px solid #ffedcc;background:#07252a;display:grid;place-items:center;color:#10282a;font:bold 15px var(--font);z-index:2}
+.pickable.chosen .tile:after{content:"✓";background:var(--gold)}
+.pickable.chosen{outline:3px solid var(--gold);outline-offset:0;border-radius:5px;z-index:1}
+.pickable.spineItem .tile{height:100%}
+.pickable.spineItem .tile:after{right:50%;transform:translateX(50%)}
+@media(max-width:620px){#selectionBar{gap:6px;padding:8px}#selectionBar button{font-size:14px;padding-inline:10px}}
