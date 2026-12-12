@@ -1091,84 +1091,405 @@ dialog .choice:has(input:disabled) {
 }
 
 /* Reader surfaces must not trigger WebView selection or tap overlays. */
-#spread, #spread *, #stage canvas { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-#spread canvas { -webkit-user-drag: none; }
-#spread, .paper, .facsimile { border: 0; outline: 0; }
-.facsimile { background: transparent; }
-.facsimile canvas { object-fit: contain; }
-.turn .reverse { background: var(--paper); }
-.turn .reverse.facsimile { background: white; }
-.turn .shine { opacity: .65; }
-.item .rename { position: absolute; right: 6px; bottom: 0; min-width: 34px; min-height: 34px; padding: 4px; }
+#spread,
+#spread *,
+#stage canvas {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#spread canvas {
+  -webkit-user-drag: none;
+}
+#spread,
+.paper,
+.facsimile {
+  border: 0;
+  outline: 0;
+}
+.facsimile {
+  background: transparent;
+}
+.facsimile canvas {
+  object-fit: contain;
+}
+.turn .reverse {
+  background: var(--paper);
+}
+.turn .reverse.facsimile {
+  background: white;
+}
+.turn .shine {
+  opacity: 0.65;
+}
+.item .rename {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px;
+}
 
 /* Keep PDF canvases flush with their sheet, without grid baseline or bottom gutters. */
-.facsimile { display: block; padding: 0; gap: 0; line-height: 0; background: transparent; }
-.facsimile canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center top; }
-#stage .facsimile::after { display: none; }
-#spread { box-shadow: 0 16px 32px #0005; }
+.facsimile {
+  display: block;
+  padding: 0;
+  gap: 0;
+  line-height: 0;
+  background: transparent;
+}
+.facsimile canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+}
+#stage .facsimile::after {
+  display: none;
+}
+#spread {
+  box-shadow: 0 16px 32px #0005;
+}
 /* Suppress Android touch highlight across the entire app, retaining editable inputs. */
-* { -webkit-tap-highlight-color: transparent; }
-body.native-app, body.native-app * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-body.native-app :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-body.native-app img { -webkit-user-drag: none; }
-#stage {grid-row:2}
-#dock {grid-row:3}
-#reader.quiet.hideToolbar .bar,.quiet.hideGuide #guide,.quiet.hideArrows.hideProgress.hideNumbers #dock { display:none }
-.quiet.hideArrows :is(#prev,#next),.quiet.hideProgress #progress,.quiet.hideNumbers :is(#jump,.paper small:last-child),.quiet.hideTitle #name span:first-child,.quiet.hideChapter :is(#name span:last-child,.paper small:first-child){visibility:hidden}
-dialog select,dialog input[data-pref]:not([type=checkbox]){color:inherit;background:#103039;border:1px solid var(--line);border-radius:10px;padding:9px;max-width:48%;min-width:0}
-dialog input[data-pref][type=number]{width:90px}
-dialog .row{flex-wrap:wrap}
-.native-app button{min-height:42px}
-.native-app .manage{opacity:1}
-#preview{display:block;margin:auto;max-width:100%;max-height:32vh}
-input.edge{width:72px}
-.turn .reverse.facsimile {background:transparent}
-.darkPDF .facsimile canvas{filter:invert(1) hue-rotate(180deg)}
-.incoming{position:absolute;inset:0;display:flex;z-index:10;background:#061b20}
-#shelf.wood{gap:36px 0;padding:24px 0;background:linear-gradient(90deg,#160c08aa,transparent 15% 85%,#160c08aa),linear-gradient(#251819,#513124);box-shadow:inset 0 6px 26px #000a;border:7px ridge #724732;border-radius:8px}
-.wood .item{padding:0 clamp(14px,2vw,28px) 14px;background:linear-gradient(transparent 70%,#130a05a6)}
-.wood .item:after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:15px;background:repeating-linear-gradient(2deg,#b4754222 0 1px,transparent 2px 4px),linear-gradient(#c08751,#714329 24%,#452412 40%,#925631 79%,#3c2116);box-shadow:0 11px 14px #0008}
-.wood .cover{box-shadow:inset 8px 0 10px #0006,3px -1px #d4b997,6px 2px #28140f,10px 6px 15px #0009}
-.wood .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0006,#fff2 4%,#0004 7%,transparent 11%),linear-gradient(125deg,#fff2,transparent 50%)}
-.wood .rename{bottom:10px}
-#shelf.compact{display:block}
-.compact .item{border-bottom:1px solid var(--line);padding:9px 0;content-visibility:auto;contain-intrinsic-size:auto 96px}
-.compact button.tile{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:17px;align-items:center;padding-right:42px;border-radius:4px}
-.compact .cover{grid-row:1/4;margin:0}
-.compact .cover div{font-size:8px}
-.compact .manage{opacity:1;right:6px;top:6px}
-.compact .rename{bottom:6px}
-@media (hover:none){.tile:hover .cover{transform:none}.manage{opacity:1}}
-summary{cursor:pointer;color:var(--gold);padding:14px 0}#home h2 #groupName{font:inherit;color:inherit;background:transparent;padding:0;margin:0}
-body[data-paper=Sepia]{--paper:#ecd2a1;--ink:#4a2e19}
-body[data-paper=Parchment]{--paper:#e2c692;--ink:#35251a}
-body[data-paper=AMOLED]{--paper:#000;--ink:#dedad2}
-body[data-paper=Midnight]{--paper:#0b1832;--ink:#d1e0ff}
-body[data-paper=Slate]{--paper:#292d31;--ink:#e3e3e3}
-body[data-paper=Custom]{--paper:var(--paperColor);--ink:var(--inkColor)}
-body:not(.contrast) .paper small{color:var(--ink)}
-body:not(.clear) :is(.paper article,#sample){font-family:var(--face),Georgia,serif}
-body:not(.airy) :is(.paper article,#sample){line-height:var(--leading);letter-spacing:var(--letter);word-spacing:var(--word)}
-.paper article{text-align:var(--align)}
-.paper:not(.facsimile){padding-inline:calc(var(--pw)*var(--margin))}
-.paper article>span{display:block}
-.paper article>span+span{padding-top:var(--paragraph)}
-.choice input[type=color]{height:42px;width:84px;appearance:auto}
-.note{padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.note small,.note b{display:block;white-space:pre-wrap;margin:10px 0}
-.note small{color:var(--gold)}
-#record textarea{min-height:130px}
-#selectionTools{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:8;white-space:nowrap;background:#061b20;border-radius:28px;box-shadow:0 6px 30px #0006}
-body.annotate #stage article,body.annotate #stage article *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text}
-.annotate #spread{touch-action:auto}
-::highlight(Amber){background:#fad378;color:#302615}
-::highlight(Mint){background:#8be7bb;color:#17362c}
-::highlight(Rose){background:#ffafc1;color:#51152b}
-::highlight(Blue){background:#aedbff;color:#142a41}
-::highlight(Search),::highlight(Spoken){background:#f2ea57;color:#2b2010}
-#results button{display:block;text-align:left;margin:8px 0;border-radius:12px;white-space:normal;overflow-wrap:anywhere}
-#metrics meter{display:block;width:100%;height:20px;margin:6px 0 14px}#metrics meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#237c74,#ffde94)}
-#skyMap{position:relative;margin:20px 0;border-radius:20px;background:radial-gradient(ellipse at 30% 100%,#26485b,#071327 75%);min-height:170px}
-#skyMap button{position:absolute;transform:translate(-50%,-50%);border:none;color:#ffeba9;background:transparent;font-size:27px;animation:glow 3s ease infinite alternate}
-@keyframes glow{from{text-shadow:0 0 4px #ffe297}to{text-shadow:0 0 19px #ffd077,0 0 5px #fff}}
-#vista{height:72px;border-radius:14px;margin:12px 0}.static #skyMap button{animation:none}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+body.native-app,
+body.native-app * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.native-app :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+body.native-app img {
+  -webkit-user-drag: none;
+}
+#stage {
+  grid-row: 2;
+}
+#dock {
+  grid-row: 3;
+}
+#reader.quiet.hideToolbar .bar,
+.quiet.hideGuide #guide,
+.quiet.hideArrows.hideProgress.hideNumbers #dock {
+  display: none;
+}
+.quiet.hideArrows :is(#prev, #next),
+.quiet.hideProgress #progress,
+.quiet.hideNumbers :is(#jump, .paper small:last-child),
+.quiet.hideTitle #name span:first-child,
+.quiet.hideChapter :is(#name span:last-child, .paper small:first-child) {
+  visibility: hidden;
+}
+dialog select,
+dialog input[data-pref]:not([type="checkbox"]) {
+  color: inherit;
+  background: #103039;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  max-width: 48%;
+  min-width: 0;
+}
+dialog input[data-pref][type="number"] {
+  width: 90px;
+}
+dialog .row {
+  flex-wrap: wrap;
+}
+.native-app button {
+  min-height: 42px;
+}
+.native-app .manage {
+  opacity: 1;
+}
+#preview {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: 32vh;
+}
+input.edge {
+  width: 72px;
+}
+.turn .reverse.facsimile {
+  background: transparent;
+}
+.darkPDF .facsimile canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+.incoming {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 10;
+  background: #061b20;
+}
+#shelf.wood {
+  gap: 36px 0;
+  padding: 24px 0;
+  background:
+    linear-gradient(90deg, #160c08aa, transparent 15% 85%, #160c08aa),
+    linear-gradient(#251819, #513124);
+  box-shadow: inset 0 6px 26px #000a;
+  border: 7px ridge #724732;
+  border-radius: 8px;
+}
+.wood .item {
+  padding: 0 clamp(14px, 2vw, 28px) 14px;
+  background: linear-gradient(transparent 70%, #130a05a6);
+}
+.wood .item:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 15px;
+  background:
+    repeating-linear-gradient(2deg, #b4754222 0 1px, transparent 2px 4px),
+    linear-gradient(#c08751, #714329 24%, #452412 40%, #925631 79%, #3c2116);
+  box-shadow: 0 11px 14px #0008;
+}
+.wood .cover {
+  box-shadow:
+    inset 8px 0 10px #0006,
+    3px -1px #d4b997,
+    6px 2px #28140f,
+    10px 6px 15px #0009;
+}
+.wood .cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0006, #fff2 4%, #0004 7%, transparent 11%),
+    linear-gradient(125deg, #fff2, transparent 50%);
+}
+.wood .rename {
+  bottom: 10px;
+}
+#shelf.compact {
+  display: block;
+}
+.compact .item {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+.compact button.tile {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 17px;
+  align-items: center;
+  padding-right: 42px;
+  border-radius: 4px;
+}
+.compact .cover {
+  grid-row: 1/4;
+  margin: 0;
+}
+.compact .cover div {
+  font-size: 8px;
+}
+.compact .manage {
+  opacity: 1;
+  right: 6px;
+  top: 6px;
+}
+.compact .rename {
+  bottom: 6px;
+}
+@media (hover: none) {
+  .tile:hover .cover {
+    transform: none;
+  }
+  .manage {
+    opacity: 1;
+  }
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 14px 0;
+}
+#home h2 #groupName {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+body[data-paper="Sepia"] {
+  --paper: #ecd2a1;
+  --ink: #4a2e19;
+}
+body[data-paper="Parchment"] {
+  --paper: #e2c692;
+  --ink: #35251a;
+}
+body[data-paper="AMOLED"] {
+  --paper: #000;
+  --ink: #dedad2;
+}
+body[data-paper="Midnight"] {
+  --paper: #0b1832;
+  --ink: #d1e0ff;
+}
+body[data-paper="Slate"] {
+  --paper: #292d31;
+  --ink: #e3e3e3;
+}
+body[data-paper="Custom"] {
+  --paper: var(--paperColor);
+  --ink: var(--inkColor);
+}
+body:not(.contrast) .paper small {
+  color: var(--ink);
+}
+body:not(.clear) :is(.paper article, #sample) {
+  font-family: var(--face), Georgia, serif;
+}
+body:not(.airy) :is(.paper article, #sample) {
+  line-height: var(--leading);
+  letter-spacing: var(--letter);
+  word-spacing: var(--word);
+}
+.paper article {
+  text-align: var(--align);
+}
+.paper:not(.facsimile) {
+  padding-inline: calc(var(--pw) * var(--margin));
+}
+.paper article > span {
+  display: block;
+}
+.paper article > span + span {
+  padding-top: var(--paragraph);
+}
+.choice input[type="color"] {
+  height: 42px;
+  width: 84px;
+  appearance: auto;
+}
+.note {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.note small,
+.note b {
+  display: block;
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+.note small {
+  color: var(--gold);
+}
+#record textarea {
+  min-height: 130px;
+}
+#selectionTools {
+  position: fixed;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  white-space: nowrap;
+  background: #061b20;
+  border-radius: 28px;
+  box-shadow: 0 6px 30px #0006;
+}
+body.annotate #stage article,
+body.annotate #stage article * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  cursor: text;
+}
+.annotate #spread {
+  touch-action: auto;
+}
+::highlight(Amber) {
+  background: #fad378;
+  color: #302615;
+}
+::highlight(Mint) {
+  background: #8be7bb;
+  color: #17362c;
+}
+::highlight(Rose) {
+  background: #ffafc1;
+  color: #51152b;
+}
+::highlight(Blue) {
+  background: #aedbff;
+  color: #142a41;
+}
+::highlight(Search),
+::highlight(Spoken) {
+  background: #f2ea57;
+  color: #2b2010;
+}
+#results button {
+  display: block;
+  text-align: left;
+  margin: 8px 0;
+  border-radius: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#metrics meter {
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 6px 0 14px;
+}
+#metrics meter::-webkit-meter-optimum-value {
+  background: linear-gradient(90deg, #237c74, #ffde94);
+}
+#skyMap {
+  position: relative;
+  margin: 20px 0;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 30% 100%, #26485b, #071327 75%);
+  min-height: 170px;
+}
+#skyMap button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  color: #ffeba9;
+  background: transparent;
+  font-size: 27px;
+  animation: glow 3s ease infinite alternate;
+}
+@keyframes glow {
+  from {
+    text-shadow: 0 0 4px #ffe297;
+  }
+  to {
+    text-shadow:
+      0 0 19px #ffd077,
+      0 0 5px #fff;
+  }
+}
+#vista {
+  height: 72px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.static #skyMap button {
+  animation: none;
+}

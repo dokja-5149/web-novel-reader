@@ -19,7 +19,10 @@ function popup(html, style = "") {
   panel.scrollTop = 0;
   nativeControls();
 }
-panel.addEventListener("close",()=>{nativeControls();if(current)chromeVisible(true)});
+panel.addEventListener("close", () => {
+  nativeControls();
+  if (current) chromeVisible(true);
+});
 $("#close").onclick = () => panel.close();
 panel.onclick = (e) => {
   if (e.target === panel) {
@@ -53,8 +56,12 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>My bookshelf</h2>'+'<button id="stats">Reading history</button><button id="skyButton">Constellation</button>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
-      ["Recent","Title","Author","Added","Opened","Progress","Status"]
+    "<h2>My bookshelf</h2>" +
+      '<button id="stats">Reading history</button><button id="skyButton">Constellation</button>' +
+      libraryViews() +
+      groups() +
+      '<h4>Sort by</h4><div class="row">' +
+      ["Recent", "Title", "Author", "Added", "Opened", "Progress", "Status"]
         .map(
           (s) =>
             '<button class="' +
@@ -71,18 +78,30 @@ function menu() {
       '>Export library</button><button id="restore">Restore library</button></div><p>Books and reading progress stay in this browser. Export a backup before clearing site data or switching devices.</p>',
   );
   bindViews();
-  $("#stats").onclick=dashboard;
-  $("#skyButton").onclick=constellation;
-  $("#bulk").onclick=bulk;
-  $('[data-pref="group"]').onchange=e=>{prefs.group=e.target.value;savePrefs();renderShelf();panel.close()};
+  $("#stats").onclick = dashboard;
+  $("#skyButton").onclick = constellation;
+  $("#bulk").onclick = bulk;
+  $('[data-pref="group"]').onchange = (e) => {
+    prefs.group = e.target.value;
+    savePrefs();
+    renderShelf();
+    panel.close();
+  };
   for (const btn of all("[data-order]"))
     btn.onclick = () => {
-      ordering = prefs.ordering = btn.dataset.order;savePrefs();
+      ordering = prefs.ordering = btn.dataset.order;
+      savePrefs();
       renderShelf();
       panel.close();
     };
   $("#backup").onclick = backup;
-  if(crypto.subtle){$("#inside").insertAdjacentHTML("beforeend",'<button id="sync">Encrypted sync</button>');$("#sync").onclick=syncDialog}
+  if (crypto.subtle) {
+    $("#inside").insertAdjacentHTML(
+      "beforeend",
+      '<button id="sync">Encrypted sync</button>',
+    );
+    $("#sync").onclick = syncDialog;
+  }
   $("#restore").onclick = () => $("#import").click();
 }
 async function edit(old = null) {
@@ -97,7 +116,7 @@ async function edit(old = null) {
       '"></label><label>Author<input name="author" value="' +
       esc(b.author) +
       '"></label><label>Cover image<input type="file" accept="image/*" name="art"></label>' +
-      metadataForm(b)+
+      metadataForm(b) +
       (story
         ? '<label>Story<small>Start a chapter with # followed by a space and a title.</small><textarea required name="text" placeholder="# Chapter One">' +
           esc(originalFile ? await originalFile.text() : "") +
@@ -120,7 +139,7 @@ async function edit(old = null) {
     e.preventDefault();
     const data = new FormData(e.target);
     b.title = data.get("title").trim();
-    readMetadata(data,b);
+    readMetadata(data, b);
     b.author = data.get("author").trim();
     if (!b.title || (story && !data.get("text").trim())) {
       alert("Please fill in the title and story.");
@@ -158,12 +177,16 @@ async function edit(old = null) {
   };
 }
 function renameBook(book) {
-  popup('<h2>Rename book</h2><form id="renameForm"><label>Book name<input name="title" required maxlength="180" value="' + esc(book.title) + '"></label><button class="primary">Save name</button></form>');
+  popup(
+    '<h2>Rename book</h2><form id="renameForm"><label>Book name<input name="title" required maxlength="180" value="' +
+      esc(book.title) +
+      '"></label><button class="primary">Save name</button></form>',
+  );
   $("#renameForm").onsubmit = async (e) => {
     e.preventDefault();
     const title = new FormData(e.target).get("title").trim();
     if (!title) return;
-    const latest = (await listBooks()).find(b => b.id === book.id);
+    const latest = (await listBooks()).find((b) => b.id === book.id);
     if (!latest) return;
     latest.title = title;
     await saveMeta(latest);
@@ -173,10 +196,22 @@ function renameBook(book) {
   };
 }
 window.novelumeBack = () => {
-  if (panel.open) { panel.close(); return true; }
-  if(selecting){setSelectionMode(false);return true}
-  if(immersive){endFocus();return true}
-  if (current) { leave(); return true; }
+  if (panel.open) {
+    panel.close();
+    return true;
+  }
+  if (selecting) {
+    setSelectionMode(false);
+    return true;
+  }
+  if (immersive) {
+    endFocus();
+    return true;
+  }
+  if (current) {
+    leave();
+    return true;
+  }
   return false;
 };
 async function refresh() {
@@ -185,11 +220,14 @@ async function refresh() {
 }
 function renderShelf() {
   const search = $("#query").value.trim().toLowerCase();
-  const books=filterBooks(search);
-  $("#groupName").textContent=prefs.group==="All books"?"My bookshelf":prefs.group;
+  const books = filterBooks(search);
+  $("#groupName").textContent =
+    prefs.group === "All books" ? "My bookshelf" : prefs.group;
   $("#count").textContent = library.length;
   const shelf = $("#shelf");
-  shelf.className = library.length ? ["grid","grid wood","grid compact"][prefs.view] || "grid" : "empty";
+  shelf.className = library.length
+    ? ["grid", "grid wood", "grid compact"][prefs.view] || "grid"
+    : "empty";
   if (!library.length) {
     shelf.innerHTML =
       '<div class="drop"><div class="upload">' +
@@ -212,7 +250,9 @@ function renderShelf() {
       ((b.title.charCodeAt(0) * 13 + b.title.length * 18) % 360) +
       '">' +
       (b.cover
-        ? '<img loading="lazy" draggable="false" alt="" src="' + esc(b.cover) + '">'
+        ? '<img loading="lazy" draggable="false" alt="" src="' +
+          esc(b.cover) +
+          '">'
         : "<div><span>✧</span>" +
           esc(b.title) +
           "<small>" +
@@ -229,7 +269,14 @@ function renderShelf() {
       '</small></button><button class="manage" title="Edit book" aria-label="Edit book">' +
       icon("more") +
       "</button>";
-    if(prefs.view===2){const info=document.createElement("small");info.textContent=(b.status||"Plan to Read")+" · "+(b.opened?new Date(b.opened).toLocaleDateString():"Never opened");item.querySelector(".tile").append(info)}
+    if (prefs.view === 2) {
+      const info = document.createElement("small");
+      info.textContent =
+        (b.status || "Plan to Read") +
+        " · " +
+        (b.opened ? new Date(b.opened).toLocaleDateString() : "Never opened");
+      item.querySelector(".tile").append(info);
+    }
     item.querySelector(".tile").onclick = () => openBook(b);
     item.querySelector(".manage").onclick = () => edit(b);
     const rename = document.createElement("button");
@@ -282,7 +329,7 @@ $("#toc").onclick = contents;
 $("#mark").onclick = bookmark;
 $("#type").onclick = appearance;
 $("#full").onclick = async () => {
-  if(native) return focusMode(!immersive);
+  if (native) return focusMode(!immersive);
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
@@ -310,7 +357,11 @@ document.onkeydown = (e) => {
     e.metaKey
   )
     return;
-  if (e.key === prefs.nextKey || e.key === "ArrowRight" || e.key === "PageDown") {
+  if (
+    e.key === prefs.nextKey ||
+    e.key === "ArrowRight" ||
+    e.key === "PageDown"
+  ) {
     e.preventDefault();
     turn(1);
   }
@@ -321,8 +372,14 @@ document.onkeydown = (e) => {
   if (e.key === "Home") go(0);
   if (e.key === "End") go(total() - 1);
   if (e.key === prefs.markKey) bookmark();
-  if(e.key===prefs.fullKey) $("#full").click();
-  if ((e.key === "Escape" || e.key === "Backspace") && !document.fullscreenElement) { e.preventDefault(); window.novelumeBack(); }
+  if (e.key === prefs.fullKey) $("#full").click();
+  if (
+    (e.key === "Escape" || e.key === "Backspace") &&
+    !document.fullscreenElement
+  ) {
+    e.preventDefault();
+    window.novelumeBack();
+  }
 };
 function queueLayout() {
   clearTimeout(resizeTimer);
@@ -342,8 +399,19 @@ refresh();
 
 if (window.Capacitor?.isNativePlatform?.()) {
   document.body.classList.add("native-app");
-  const editable = target => target instanceof Element && !!target.closest('input, textarea, [contenteditable="true"]');
-  document.addEventListener("contextmenu", e => { if (!editable(e.target) && !(selecting && e.target.closest("article"))) e.preventDefault(); });
-  document.addEventListener("selectstart", e => { if (!editable(e.target) && !(selecting && e.target.closest("article"))) e.preventDefault(); });
-  document.addEventListener("dragstart", e => { if (!editable(e.target) && !(selecting && e.target.closest("article"))) e.preventDefault(); });
+  const editable = (target) =>
+    target instanceof Element &&
+    !!target.closest('input, textarea, [contenteditable="true"]');
+  document.addEventListener("contextmenu", (e) => {
+    if (!editable(e.target) && !(selecting && e.target.closest("article")))
+      e.preventDefault();
+  });
+  document.addEventListener("selectstart", (e) => {
+    if (!editable(e.target) && !(selecting && e.target.closest("article")))
+      e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (!editable(e.target) && !(selecting && e.target.closest("article")))
+      e.preventDefault();
+  });
 }

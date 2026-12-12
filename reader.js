@@ -43,11 +43,17 @@ const canvases = new Map();
 function pdfImage(n, width) {
   const key = n + ":" + width;
   if (!canvases.has(key)) {
-    if (canvases.size >= (native ? 5 : 8)) canvases.delete(canvases.keys().next().value);
-    const task=pdfCanvas(doc,n,width);
-    task.then(bitmap=>task.bitmap=bitmap,()=>{});
-    canvases.set(key,task);
-    task.catch(()=>{if(canvases.get(key)===task)canvases.delete(key)});
+    if (canvases.size >= (native ? 5 : 8))
+      canvases.delete(canvases.keys().next().value);
+    const task = pdfCanvas(doc, n, width);
+    task.then(
+      (bitmap) => (task.bitmap = bitmap),
+      () => {},
+    );
+    canvases.set(key, task);
+    task.catch(() => {
+      if (canvases.get(key) === task) canvases.delete(key);
+    });
   }
   return canvases.get(key);
 }
@@ -59,19 +65,20 @@ async function paint(page, n) {
       3200,
       Math.ceil(pageW * Math.max(2, devicePixelRatio)),
     );
-    const source=doc;
-    const task=pdfImage(n,width);
-    const bitmap=task.bitmap || await task;
-    if(source!==doc || page.dataset.offscreen) return;
+    const source = doc;
+    const task = pdfImage(n, width);
+    const bitmap = task.bitmap || (await task);
+    if (source !== doc || page.dataset.offscreen) return;
     const canvas = document.createElement("canvas");
-    blit(bitmap,canvas,margins(n));
+    blit(bitmap, canvas, margins(n));
     canvas.style.aspectRatio = bitmap.width + " / " + bitmap.height;
     canvas.setAttribute("aria-label", "PDF page " + (n + 1));
     page.append(canvas);
   } catch {
     page.textContent = "Could not render page " + (n + 1);
+  } finally {
+    delete page.dataset.busy;
   }
-  finally { delete page.dataset.busy; }
 }
 async function openBook(b) {
   panel.close();
@@ -86,16 +93,26 @@ async function openBook(b) {
     const view = (await loaded.getPage(1)).getViewport({ scale: 1 });
     ratio = Math.max(0.42, Math.min(2, view.width / view.height));
     data = { toc: await outline(loaded), text: "" };
-    if(b.reflow){
-      const parts=[];
-      let length=0;
-      const offsets=[];
-      for(let i=0;i<loaded.numPages;i++){
-        if(token!==revision){loaded.destroy();return}
-        const part=(await extractPage(loaded,i)||"No selectable text on this page. Choose Original PDF to see the image.")+"\n\n";
-        offsets.push(length);parts.push(part);length+=part.length;
+    if (b.reflow) {
+      const parts = [];
+      let length = 0;
+      const offsets = [];
+      for (let i = 0; i < loaded.numPages; i++) {
+        if (token !== revision) {
+          loaded.destroy();
+          return;
+        }
+        const part =
+          ((await extractPage(loaded, i)) ||
+            "No selectable text on this page. Choose Original PDF to see the image.") +
+          "\n\n";
+        offsets.push(length);
+        parts.push(part);
+        length += part.length;
       }
-      data.text=parts.join("");pdfOffsets=offsets;pdfText=data.text;
+      data.text = parts.join("");
+      pdfOffsets = offsets;
+      pdfText = data.text;
     }
   } else
     data =
@@ -108,13 +125,16 @@ async function openBook(b) {
   }
   doc = loaded;
   current = b;
-  session=null;lastTick=activity=Date.now();
+  session = null;
+  lastTick = activity = Date.now();
   useBookSettings(b);
   sourceText = data.text;
-  baseChapters=data.toc;rebuildChapters();
+  baseChapters = data.toc;
+  rebuildChapters();
   current.last = Date.now();
-  current.opened=current.last;
-  if(!current.status||current.status==="Plan to Read")current.status="Currently Reading";
+  current.opened = current.last;
+  if (!current.status || current.status === "Plan to Read")
+    current.status = "Currently Reading";
   $("#name").textContent = b.title;
   document.title = b.title + " · Novelume";
   $("#home").hidden = true;
@@ -129,13 +149,16 @@ async function openBook(b) {
   ]);
   if (token !== revision) return;
   await layout(current.position);
-  if(prefs.delay)chromeVisible(true);
+  if (prefs.delay) chromeVisible(true);
 }
 async function leave() {
-  if(current)saveMeta(current);
+  if (current) saveMeta(current);
   stopVoice();
-  matches=[];searchTerm="";
-  setSelectionMode(false);foundRange=spokenRange=null;CSS.highlights?.clear();
+  matches = [];
+  searchTerm = "";
+  setSelectionMode(false);
+  foundRange = spokenRange = null;
+  CSS.highlights?.clear();
   endFocus();
   revision++;
   panel.close();
@@ -162,7 +185,15 @@ function measure() {
   const w = Math.max(50, stage.clientWidth - 14),
     h = Math.max(100, stage.clientHeight - 12),
     r = original() ? ratio : 0.725;
-  columns = scrolling() || zoomed() || prefs.singlePage || prefs.layout==="Single" || (prefs.layout!=="Double" && (native ? innerHeight>=innerWidth : w<740 || w<1.42*r*h)) ? 1 : 2;
+  columns =
+    scrolling() ||
+    zoomed() ||
+    prefs.singlePage ||
+    prefs.layout === "Single" ||
+    (prefs.layout !== "Double" &&
+      (native ? innerHeight >= innerWidth : w < 740 || w < 1.42 * r * h))
+      ? 1
+      : 2;
   pageW = Math.floor(
     scrolling()
       ? Math.min(w, original() ? 910 : 780)
@@ -197,15 +228,17 @@ function pageNode(n, side) {
   if (n >= total()) return el;
   if (original()) {
     el.classList.add("facsimile");
-    if (!scrolling()) el.ready=paint(el, n);
+    if (!scrolling()) el.ready = paint(el, n);
   } else
-    fillText(textBlock(el,n),sourceText
-      .slice(starts[n], starts[n + 1])
-      .trimEnd());
+    fillText(
+      textBlock(el, n),
+      sourceText.slice(starts[n], starts[n + 1]).trimEnd(),
+    );
   return el;
 }
-function limitTooSmall(box){
-  if(box.clientHeight>=parseFloat(getComputedStyle(box).lineHeight))return false;
+function limitTooSmall(box) {
+  if (box.clientHeight >= parseFloat(getComputedStyle(box).lineHeight))
+    return false;
   notify("More room needed. Try single page or a smaller type size.");
   return true;
 }
@@ -215,9 +248,13 @@ function paginate() {
   probe.classList.add("probe");
   const box = textBlock(probe, 0);
   stage.append(probe);
-  if(limitTooSmall(box)){
+  if (limitTooSmall(box)) {
     probe.remove();
-    starts=[current.textOffset??(doc?pdfOffsets[current.position]:current.position)??0];
+    starts = [
+      current.textOffset ??
+        (doc ? pdfOffsets[current.position] : current.position) ??
+        0,
+    ];
     return;
   }
   const breaks = doc ? pdfOffsets : chapters.map((c) => c.at);
@@ -226,7 +263,7 @@ function paginate() {
     limit = box.clientHeight;
   let pos = 0;
   const fit = (end) => {
-    fillText(box,sourceText.slice(pos,end).trimEnd());
+    fillText(box, sourceText.slice(pos, end).trimEnd());
     return box.scrollHeight <= limit;
   };
   while (pos < sourceText.length) {
@@ -270,11 +307,17 @@ async function layout(at = current?.position || 0) {
   measure();
   if (!original()) {
     paginate();
-    for(const hit of matches)hit.page=pageFor(hit.start);
+    for (const hit of matches) hit.page = pageFor(hit.start);
   }
   index = within(locationIndex(at));
-  if(doc && !original() && current.textOffset!=null && pdfOffsets[at]<=current.textOffset && (pdfOffsets[at+1]??Infinity)>current.textOffset)
-    index=within(starts.findLastIndex(v=>v<=current.textOffset));
+  if (
+    doc &&
+    !original() &&
+    current.textOffset != null &&
+    pdfOffsets[at] <= current.textOffset &&
+    (pdfOffsets[at + 1] ?? Infinity) > current.textOffset
+  )
+    index = within(starts.findLastIndex((v) => v <= current.textOffset));
   if (columns === 2) index -= index % 2;
   $("#bookMode").classList.toggle("active", !scrolling());
   $("#scrollMode").classList.toggle("active", scrolling());
@@ -299,9 +342,9 @@ function drawSpread() {
     );
     for (const n of [
       index + columns,
-      ...(columns===2?[index+columns+1]:[]),
+      ...(columns === 2 ? [index + columns + 1] : []),
       index - 1,
-      ...(columns===2?[index-2]:[]),
+      ...(columns === 2 ? [index - 2] : []),
     ])
       if (n >= 0 && n < total()) pdfImage(n, width).catch(() => {});
   }
@@ -314,8 +357,13 @@ function drawScroll() {
     observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) {delete target.dataset.offscreen;paint(target,+target.dataset.n)}
-          else {target.dataset.offscreen="1";target.querySelector("canvas")?.remove()}
+          if (isIntersecting) {
+            delete target.dataset.offscreen;
+            paint(target, +target.dataset.n);
+          } else {
+            target.dataset.offscreen = "1";
+            target.querySelector("canvas")?.remove();
+          }
         }
       },
       { root: stage, rootMargin: "120% 0px" },
@@ -326,7 +374,7 @@ function drawScroll() {
     if (original()) observer.observe(el);
   }
   stage.append(stack);
-  stage.scrollTop = (index+(current.scrollOffset||0)) * (pageH + 12);
+  stage.scrollTop = (index + (current.scrollOffset || 0)) * (pageH + 12);
   stage.onscroll = () => {
     const bottom =
       stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2;
@@ -339,10 +387,12 @@ function drawScroll() {
               (pageH + 12),
           ),
         );
-    current.scrollOffset=stage.scrollTop/(pageH+12)-next;
+    current.scrollOffset = stage.scrollTop / (pageH + 12) - next;
     clearTimeout(scrollSave);
-    const target=current;
-    scrollSave=setTimeout(()=>{if(target===current)saveMeta(target)},300);
+    const target = current;
+    scrollSave = setTimeout(() => {
+      if (target === current) saveMeta(target);
+    }, 300);
     if (next !== index) {
       index = next;
       updateDock();
@@ -355,11 +405,16 @@ function updateDock() {
   const end = Math.min(total(), index + columns),
     at = anchor(index);
   current.position = at;
-  if(!original())current.textOffset=starts[index];
+  if (!original()) current.textOffset = starts[index];
   const chapter = activeChapter();
   $("#name").replaceChildren();
-  for(const text of [current.title,chapter && chapter.name!==current.title?" · "+chapter.name:""]){
-    const span=document.createElement("span");span.textContent=text;$("#name").append(span);
+  for (const text of [
+    current.title,
+    chapter && chapter.name !== current.title ? " · " + chapter.name : "",
+  ]) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    $("#name").append(span);
   }
   current.percent = Math.round((end / total()) * 100);
 
@@ -387,7 +442,7 @@ function go(n) {
   if (folding) finishFold();
   index = within(n);
   if (columns === 2) index -= index % 2;
-  current.scrollOffset=0;
+  current.scrollOffset = 0;
   if (scrolling()) {
     stage.scrollTop = index * (pageH + 12);
     updateDock();
@@ -421,7 +476,11 @@ function contents() {
   if (!chapters.length) row("#sections", current.title, 0);
   for (const c of chapters) row("#sections", c.name, c.at);
   for (const at of [...current.marks].sort((a, b) => a - b))
-    row("#marks", (current.labels?.[at]||"")+" · Page " + (locationIndex(at) + 1), at);
+    row(
+      "#marks",
+      (current.labels?.[at] || "") + " · Page " + (locationIndex(at) + 1),
+      at,
+    );
   if (!current.marks.length)
     $("#marks").textContent = "Use the bookmark icon to save your place.";
 }

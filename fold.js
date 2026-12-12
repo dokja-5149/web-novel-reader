@@ -92,7 +92,10 @@ function finishFold() {
   const f = folding;
   cancelAnimationFrame(f.raf);
   folding = null;
-  if (f.commit) { index = f.dest; turnFeedback(); }
+  if (f.commit) {
+    index = f.dest;
+    turnFeedback();
+  }
   drawSpread();
 }
 function beginFold(dir) {
@@ -101,16 +104,28 @@ function beginFold(dir) {
   if (dest < 0 || dest >= total()) return false;
   const frame = $("#spread");
   if (!frame) return false;
-  if (prefs.transition!=="Curl") {
-    const incoming=document.createElement("div");
-    incoming.className="incoming";
-    for(let i=0;i<columns;i++)incoming.append(pageNode(dest+i,i));
+  if (prefs.transition !== "Curl") {
+    const incoming = document.createElement("div");
+    incoming.className = "incoming";
+    for (let i = 0; i < columns; i++) incoming.append(pageNode(dest + i, i));
     frame.append(incoming);
-    frame.style.overflow="hidden";
-    folding={dest,dir,t:0,commit:false,draw(t){
-      if(prefs.transition==="Fade")incoming.style.opacity=t;
-      else incoming.style.transform="translate"+(prefs.transition==="Vertical"?"Y":"X")+"("+dir*100*(1-t)+"%)";
-    }};
+    frame.style.overflow = "hidden";
+    folding = {
+      dest,
+      dir,
+      t: 0,
+      commit: false,
+      draw(t) {
+        if (prefs.transition === "Fade") incoming.style.opacity = t;
+        else
+          incoming.style.transform =
+            "translate" +
+            (prefs.transition === "Vertical" ? "Y" : "X") +
+            "(" +
+            dir * 100 * (1 - t) +
+            "%)";
+      },
+    };
     folding.draw(0);
     waitForSheets(frame);
     return true;
@@ -120,7 +135,10 @@ function beginFold(dir) {
   const front = old[to];
   const beneath = pageNode(dest + to, to);
   front.replaceWith(beneath);
-  const reverse = pageNode(columns === 1 ? dest : dest + 1 - to, columns === 1 ? 0 : 1 - to);
+  const reverse = pageNode(
+    columns === 1 ? dest : dest + 1 - to,
+    columns === 1 ? 0 : 1 - to,
+  );
   folding = {
     dest,
     dir,
@@ -132,26 +150,33 @@ function beginFold(dir) {
   waitForSheets(frame);
   return true;
 }
-function waitForSheets(frame){
-  const f=folding;
-  const sheets=[...frame.querySelectorAll(".facsimile")];
-  if(!sheets.some(el=>!el.querySelector("canvas")))return;
-  const draw=f.draw;
-  f.draw=()=>{};
-  const cover=document.createElement("div");
-  cover.className="incoming";
-  for(let i=0;i<columns;i++)cover.append(pageNode(index+i,i));
+function waitForSheets(frame) {
+  const f = folding;
+  const sheets = [...frame.querySelectorAll(".facsimile")];
+  if (!sheets.some((el) => !el.querySelector("canvas"))) return;
+  const draw = f.draw;
+  f.draw = () => {};
+  const cover = document.createElement("div");
+  cover.className = "incoming";
+  for (let i = 0; i < columns; i++) cover.append(pageNode(index + i, i));
   frame.append(cover);
-  f.ready=Promise.all(sheets.map(el=>el.ready)).then(()=>{
-    cover.remove();f.draw=draw;f.ready=null;
-    if(folding===f)draw(f.t);
+  f.ready = Promise.all(sheets.map((el) => el.ready)).then(() => {
+    cover.remove();
+    f.draw = draw;
+    f.ready = null;
+    if (folding === f) draw(f.t);
   });
 }
 function releaseFold(commit = true) {
   const f = folding;
   if (!f) return;
   f.commit = commit;
-  if(f.ready){f.ready.then(()=>{if(folding===f)releaseFold(commit)});return}
+  if (f.ready) {
+    f.ready.then(() => {
+      if (folding === f) releaseFold(commit);
+    });
+    return;
+  }
   let started;
   const start = f.t,
     end = commit ? 1 : 0;
@@ -176,8 +201,9 @@ function turn(dir) {
     });
     return;
   }
-  if (prefs.still || prefs.transition==="Instant" || zoomed()) {
-    turnFeedback(); go(index + dir * columns);
+  if (prefs.still || prefs.transition === "Instant" || zoomed()) {
+    turnFeedback();
+    go(index + dir * columns);
     return;
   }
   if (beginFold(dir)) releaseFold();
@@ -186,7 +212,10 @@ let pointer;
 function attachGesture(frame) {
   frame.onpointerdown = (e) => {
     if (selecting || e.button !== 0 || folding) return;
-    if (!zoomed()) { e.preventDefault(); window.getSelection()?.removeAllRanges(); }
+    if (!zoomed()) {
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
+    }
     if (zoomed()) {
       if (e.pointerType === "mouse") {
         pointer = {
@@ -210,7 +239,9 @@ function attachGesture(frame) {
     frame.setPointerCapture(e.pointerId);
   };
   frame.ondragstart = (e) => e.preventDefault();
-  frame.oncontextmenu = (e) => { if (!selecting && !zoomed()) e.preventDefault(); };
+  frame.oncontextmenu = (e) => {
+    if (!selecting && !zoomed()) e.preventDefault();
+  };
   frame.onpointermove = (e) => {
     if (!pointer || pointer.id !== e.pointerId) return;
     if (pointer.pan) {
@@ -220,7 +251,7 @@ function attachGesture(frame) {
       );
       return;
     }
-    if (prefs.still || prefs.transition==="Instant") return;
+    if (prefs.still || prefs.transition === "Instant") return;
     const delta = pointer.x - e.clientX;
     if (!folding && Math.abs(delta) > 8) beginFold(Math.sign(delta));
     if (!folding || folding.raf) return;
@@ -239,10 +270,18 @@ function attachGesture(frame) {
     const diff = pointer.x - e.clientX;
     if (folding) releaseFold(folding.t > 0.17 || Math.abs(diff) > 60);
     else if (Math.abs(diff) < 9) {
-      if(Math.abs(pointer.x-innerWidth/2)<Math.min(90,frame.clientWidth*.14)){ pointer=null; toggleChrome();return }
+      if (
+        Math.abs(pointer.x - innerWidth / 2) <
+        Math.min(90, frame.clientWidth * 0.14)
+      ) {
+        pointer = null;
+        toggleChrome();
+        return;
+      }
       spark(e);
       turn(pointer.dir);
-    } else if (prefs.still || prefs.transition==="Instant") turn(Math.sign(diff));
+    } else if (prefs.still || prefs.transition === "Instant")
+      turn(Math.sign(diff));
     pointer = null;
   };
   frame.onpointercancel = () => {

@@ -18,8 +18,13 @@ async function transaction(stores, fn, mode = "readwrite") {
   return new Promise((resolve, reject) => {
     tx.onabort = () => reject(tx.error);
     let req;
-    try { req = fn(...stores.map((s) => tx.objectStore(s))); }
-    catch (err) { tx.abort(); reject(err); return; }
+    try {
+      req = fn(...stores.map((s) => tx.objectStore(s)));
+    } catch (err) {
+      tx.abort();
+      reject(err);
+      return;
+    }
     tx.oncomplete = () => resolve(req?.result);
   });
 }
@@ -56,7 +61,11 @@ function newBook(title, kind) {
   };
 }
 async function download(blob, name) {
-  if (window.Capacitor?.isNativePlatform?.()) return Capacitor.Plugins.Reading.saveFile({name, data:(await dataURL(blob)).split(",")[1]});
+  if (window.Capacitor?.isNativePlatform?.())
+    return Capacitor.Plugins.Reading.saveFile({
+      name,
+      data: (await dataURL(blob)).split(",")[1],
+    });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = name;
@@ -75,9 +84,18 @@ async function snapshot() {
   const entries = [];
   for (const meta of await listBooks())
     entries.push({ meta, file: await dataURL(await getFile(meta.id)) });
-  const preferences={...prefs};
-  for(const k of ["haptic","volumeKeys","voice","awake","statistics","battery","quality"])delete preferences[k];
-  return {novelume:1,entries,preferences};
+  const preferences = { ...prefs };
+  for (const k of [
+    "haptic",
+    "volumeKeys",
+    "voice",
+    "awake",
+    "statistics",
+    "battery",
+    "quality",
+  ])
+    delete preferences[k];
+  return { novelume: 1, entries, preferences };
 }
 async function backup() {
   await download(
@@ -93,7 +111,7 @@ function validCover(v) {
     /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v)
   );
 }
-async function restore(file,sync=false) {
+async function restore(file, sync = false) {
   const data = JSON.parse(await file.text());
   let list = [];
   if (Array.isArray(data)) {
@@ -117,9 +135,9 @@ async function restore(file,sync=false) {
       )
         throw Error("Invalid backup");
       const meta = newBook(m.title, m.kind);
-      if(sync){
-        if(!/^[a-f0-9-]{36}$/i.test(m.id))throw Error("Invalid sync ID");
-        meta.id=m.id;
+      if (sync) {
+        if (!/^[a-f0-9-]{36}$/i.test(m.id)) throw Error("Invalid sync ID");
+        meta.id = m.id;
       }
       Object.assign(meta, {
         author: String(m.author || ""),
@@ -129,14 +147,33 @@ async function restore(file,sync=false) {
         marks: (m.marks || []).filter((n) => Number.isInteger(n) && n >= 0),
         reflow: !!m.reflow,
       });
-      for (const key of ["added","opened","completed","scrollOffset","textOffset"])
+      for (const key of [
+        "added",
+        "opened",
+        "completed",
+        "scrollOffset",
+        "textOffset",
+      ])
         if (Number.isFinite(m[key])) meta[key] = m[key];
-      for (const key of ["status","collection","folder","genre","category","series","description","tags","constellation","star","digest"])
+      for (const key of [
+        "status",
+        "collection",
+        "folder",
+        "genre",
+        "category",
+        "series",
+        "description",
+        "tags",
+        "constellation",
+        "star",
+        "digest",
+      ])
         if (typeof m[key] === "string") meta[key] = m[key];
-      for (const key of ["favorite","pinned"]) meta[key] = !!m[key];
-      for (const key of ["entries","sessions","customChapters"])
-        if (Array.isArray(m[key])) meta[key] = m[key].filter(x=>x && typeof x === "object");
-      for (const key of ["crops","options","labels"])
+      for (const key of ["favorite", "pinned"]) meta[key] = !!m[key];
+      for (const key of ["entries", "sessions", "customChapters"])
+        if (Array.isArray(m[key]))
+          meta[key] = m[key].filter((x) => x && typeof x === "object");
+      for (const key of ["crops", "options", "labels"])
         if (m[key] && typeof m[key] === "object") meta[key] = m[key];
       list.push([
         meta,
@@ -152,9 +189,16 @@ async function restore(file,sync=false) {
       files.put(f, m.id);
     }
   });
-  if (data.preferences && (sync || confirm("Also restore appearance and reading settings on this device?"))) {
+  if (
+    data.preferences &&
+    (sync ||
+      confirm("Also restore appearance and reading settings on this device?"))
+  ) {
     for (const key of Object.keys(defaults)) {
-      if (acceptableSetting(key,data.preferences[key]) && !["haptic","volumeKeys","awake"].includes(key))
+      if (
+        acceptableSetting(key, data.preferences[key]) &&
+        !["haptic", "volumeKeys", "awake"].includes(key)
+      )
         prefs[key] = data.preferences[key];
     }
     applyComfort();

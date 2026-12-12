@@ -12,23 +12,55 @@ const defaults = {
   zoom: 1,
   theme: "Ivory",
   mode: "book",
-  group:"All books",ordering:"Recent",
-  face:"Reader",leading:1.55,letter:0,word:0,paragraph:0,margin:8.3,align:"start",paperColor:"#fcf4e5",inkColor:"#291c12",
-  rate:1,voice:"",follow:true,
-  statistics:false,
-  world:"Original",intensity:100,quality:"Auto",battery:false,ambient:"Off",volume:25,rustle:0,
-  view:0,
-  scrollRate:0,
-  transition:"Curl",speed:620,
-  darkPDF:false,
-  singlePage: false, layout:"Auto", delay:0, volumeKeys:false, haptic:false,
-  hideToolbar:true,hideArrows:true,hideProgress:true,hideNumbers:true,hideTitle:true,hideChapter:true,hideGuide:true,
-  nextKey:"d", prevKey:"a", fullKey:"f", markKey:"b",
+  group: "All books",
+  ordering: "Recent",
+  face: "Reader",
+  leading: 1.55,
+  letter: 0,
+  word: 0,
+  paragraph: 0,
+  margin: 8.3,
+  align: "start",
+  paperColor: "#fcf4e5",
+  inkColor: "#291c12",
+  rate: 1,
+  voice: "",
+  follow: true,
+  statistics: false,
+  world: "Original",
+  intensity: 100,
+  quality: "Auto",
+  battery: false,
+  ambient: "Off",
+  volume: 25,
+  rustle: 0,
+  view: 0,
+  scrollRate: 0,
+  transition: "Curl",
+  speed: 620,
+  darkPDF: false,
+  singlePage: false,
+  layout: "Auto",
+  delay: 0,
+  volumeKeys: false,
+  haptic: false,
+  hideToolbar: true,
+  hideArrows: true,
+  hideProgress: true,
+  hideNumbers: true,
+  hideTitle: true,
+  hideChapter: true,
+  hideGuide: true,
+  nextKey: "d",
+  prevKey: "a",
+  fullKey: "f",
+  markKey: "b",
 };
 let prefs = { ...defaults };
 try {
-  const saved=JSON.parse(localStorage.getItem("novelume-prefs"));
-  for(const key of Object.keys(defaults))if(acceptableSetting(key,saved?.[key]))prefs[key]=saved[key];
+  const saved = JSON.parse(localStorage.getItem("novelume-prefs"));
+  for (const key of Object.keys(defaults))
+    if (acceptableSetting(key, saved?.[key])) prefs[key] = saved[key];
 } catch {}
 const settings = [
   ["Motion", "still", "Reduce motion", "Instant page turns and a still sky"],
@@ -48,7 +80,12 @@ const settings = [
     "Reading guide",
     "A highlight follows your pointer in Scroll mode",
   ],
-  ["", "singlePage", "Single-page book layout", "Turn one page at a time even on desktop"],
+  [
+    "",
+    "singlePage",
+    "Single-page book layout",
+    "Turn one page at a time even on desktop",
+  ],
   ["", "sparks", "Click sparks", "A small flourish when you tap a page"],
   ["", "awake", "Keep screen awake", "Keep this screen on while reading"],
 ];
@@ -56,7 +93,7 @@ let wakeMessage = "";
 let lock = null,
   requesting = false;
 async function wake() {
-  if(native) return nativeControls();
+  if (native) return nativeControls();
   const wanted = () => prefs.awake && current && !document.hidden;
   if (!wanted()) {
     await lock?.release();
@@ -102,7 +139,8 @@ function savePrefs() {
 function applyComfort() {
   applyControls();
   styleText();
-  atmosphere();mix();
+  atmosphere();
+  mix();
   for (const k of ["clear", "airy", "contrast", "big", "still"])
     document.body.classList.toggle(k, !!prefs[k]);
   document.body.classList.toggle("static", !prefs.animated);
@@ -134,12 +172,12 @@ function comfort() {
       '<button id="reset">Reset to defaults</button>',
     "comfort",
   );
-  $("#advanced").onclick=advanced;
+  $("#advanced").onclick = advanced;
   for (const el of all("[data-setting]"))
     el.onchange = () => {
       const k = el.dataset.setting;
       prefs[k] = el.checked;
-      if(k==="singlePage")prefs.layout=el.checked?"Single":"Auto";
+      if (k === "singlePage") prefs.layout = el.checked ? "Single" : "Auto";
       if (k === "animated" && el.checked) {
         prefs.still = false;
         $('[data-setting="still"]').checked = false;
@@ -150,7 +188,11 @@ function comfort() {
       }
       if (k === "guide" && el.checked) prefs.mode = "scroll";
       applyComfort();
-      if (["big", "airy", "clear", "guide", "singlePage"].includes(k) && current) layout();
+      if (
+        ["big", "airy", "clear", "guide", "singlePage"].includes(k) &&
+        current
+      )
+        layout();
       if (original() && ["clear", "airy"].includes(k))
         el.previousElementSibling.querySelector("small").textContent =
           "Choose Aa → Text view to use this with a PDF.";
@@ -199,7 +241,17 @@ function appearance() {
       (fixed
         ? "<small>Zoom in to pan a single page. Choose Text view to resize selectable text.</small>"
         : '<h4>Paper</h4><div class="row">' +
-          ["Ivory","White","Night","Sepia","Parchment","AMOLED","Midnight","Slate","Custom"]
+          [
+            "Ivory",
+            "White",
+            "Night",
+            "Sepia",
+            "Parchment",
+            "AMOLED",
+            "Midnight",
+            "Slate",
+            "Custom",
+          ]
             .map(
               (t) =>
                 '<button data-theme="' +
@@ -239,9 +291,17 @@ function appearance() {
     };
   $("#moreComfort").onclick = comfort;
   if (doc) {
-    if(fixed){$("#inside").insertAdjacentHTML("beforeend",'<button id="crop">Trim margins</button>');$("#crop").onclick=cropMenu;}
+    if (fixed) {
+      $("#inside").insertAdjacentHTML(
+        "beforeend",
+        '<button id="crop">Trim margins</button>',
+      );
+      $("#crop").onclick = cropMenu;
+    }
     $("#original").onclick = () => {
-      matches=[];foundRange=null;stopVoice();
+      matches = [];
+      foundRange = null;
+      stopVoice();
       current.reflow = false;
       layout();
       appearance();
@@ -281,7 +341,9 @@ function appearance() {
           btn.textContent = "Text view";
         }
       }
-      matches=[];foundRange=null;stopVoice();
+      matches = [];
+      foundRange = null;
+      stopVoice();
       sourceText = pdfText;
       current.reflow = true;
       layout();
@@ -294,18 +356,43 @@ document.addEventListener("visibilitychange", () => {
   animateSky();
 });
 stage.onpointermove = (e) => ($("#guide").style.top = e.clientY - 19 + "px");
-function acceptableSetting(key,value){
-  if(typeof value!==typeof defaults[key])return false;
-  const bounds={view:[0,2],size:[13,36],zoom:[1,2.5],leading:[1,2.5],margin:[2,22],letter:[0,6],word:[0,14],paragraph:[0,40],speed:[130,2000],delay:[0,600],rate:[.5,2],scrollRate:[0,200],intensity:[0,100],volume:[0,100],rustle:[0,100]};
-  if(typeof value==='number'){
-    const [min,max]=bounds[key]||[-Infinity,Infinity];
-    return Number.isFinite(value)&&value>=min&&value<=max;
+function acceptableSetting(key, value) {
+  if (typeof value !== typeof defaults[key]) return false;
+  const bounds = {
+    view: [0, 2],
+    size: [13, 36],
+    zoom: [1, 2.5],
+    leading: [1, 2.5],
+    margin: [2, 22],
+    letter: [0, 6],
+    word: [0, 14],
+    paragraph: [0, 40],
+    speed: [130, 2000],
+    delay: [0, 600],
+    rate: [0.5, 2],
+    scrollRate: [0, 200],
+    intensity: [0, 100],
+    volume: [0, 100],
+    rustle: [0, 100],
+  };
+  if (typeof value === "number") {
+    const [min, max] = bounds[key] || [-Infinity, Infinity];
+    return Number.isFinite(value) && value >= min && value <= max;
   }
-  if(typeof value==='string'){
-    if(key.endsWith("Color"))return /^#[a-f0-9]{6}$/i.test(value);
-    if(key==="face")return ["Reader","Clear","Georgia","sans-serif","monospace","Personal"].includes(value);
-    if(key==="align")return ["start","justify","center","end"].includes(value);
-    return value.length<=150;
+  if (typeof value === "string") {
+    if (key.endsWith("Color")) return /^#[a-f0-9]{6}$/i.test(value);
+    if (key === "face")
+      return [
+        "Reader",
+        "Clear",
+        "Georgia",
+        "sans-serif",
+        "monospace",
+        "Personal",
+      ].includes(value);
+    if (key === "align")
+      return ["start", "justify", "center", "end"].includes(value);
+    return value.length <= 150;
   }
   return true;
 }
