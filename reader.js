@@ -398,7 +398,7 @@ function drawScroll() {
           ),
         );
     current.scrollOffset = stage.scrollTop / (pageH + 12) - next;
-    if(next===index)rememberChapter();
+    if (next === index) rememberChapter();
     clearTimeout(scrollSave);
     const target = current;
     scrollSave = setTimeout(() => {
@@ -411,24 +411,35 @@ function drawScroll() {
   };
   updateDock();
 }
-function rememberChapter(){
- const chapter=activeChapter();
- if(!chapter)return;
- const places=current.chapterPlaces??={};
- places[chapter.at]={
-  at:anchor(index),
-  offset:original()?null:starts[index],
-  scroll:scrolling()?current.scrollOffset||0:0,
-  reflow:!!current.reflow
- };
+function rememberChapter() {
+  const chapter = activeChapter();
+  if (!chapter) return;
+  const places = (current.chapterPlaces ??= {});
+  places[chapter.at] = {
+    at: anchor(index),
+    offset: original() ? null : starts[index],
+    scroll: scrolling() ? current.scrollOffset || 0 : 0,
+    reflow: !!current.reflow,
+  };
 }
-function chapterTarget(chapter,at,end){
- const saved=current.chapterPlaces?.[chapter.at];
- if(!Number.isInteger(saved?.at)||saved.at<chapter.at||saved.at>=end)return {page:locationIndex(at),scroll:0};
- const page=!original()&&Number.isInteger(saved.offset)&&saved.offset>=0&&saved.offset<sourceText.length
-   ?pageFor(saved.offset):locationIndex(saved.at);
- const scroll=saved.reflow===!!current.reflow&&Number.isFinite(saved.scroll)&&Math.abs(saved.scroll)<=1?saved.scroll:0;
- return {page:within(page),scroll};
+function chapterTarget(chapter, at, end) {
+  const saved = current.chapterPlaces?.[chapter.at];
+  if (!Number.isInteger(saved?.at) || saved.at < chapter.at || saved.at >= end)
+    return { page: locationIndex(at), scroll: 0 };
+  const page =
+    !original() &&
+    Number.isInteger(saved.offset) &&
+    saved.offset >= 0 &&
+    saved.offset < sourceText.length
+      ? pageFor(saved.offset)
+      : locationIndex(saved.at);
+  const scroll =
+    saved.reflow === !!current.reflow &&
+    Number.isFinite(saved.scroll) &&
+    Math.abs(saved.scroll) <= 1
+      ? saved.scroll
+      : 0;
+  return { page: within(page), scroll };
 }
 function updateDock() {
   paintRanges();
@@ -473,13 +484,13 @@ function updateDock() {
   );
   saveMeta(current).catch(() => notify("Unable to save reading progress."));
 }
-function go(n,scroll=0) {
+function go(n, scroll = 0) {
   if (folding) finishFold();
   index = within(n);
   if (columns === 2) index -= index % 2;
-  current.scrollOffset = scrolling()?scroll:0;
+  current.scrollOffset = scrolling() ? scroll : 0;
   if (scrolling()) {
-    stage.scrollTop = (index+current.scrollOffset) * (pageH + 12);
+    stage.scrollTop = (index + current.scrollOffset) * (pageH + 12);
     updateDock();
   } else drawSpread();
 }
@@ -502,7 +513,7 @@ function contents(showMarks = false) {
       <button id="showChapters" aria-controls="sections">${icon("list")} Chapters</button>
       <button id="showMarks" aria-controls="marks">${icon("mark")} Bookmarks</button>
     </div>
-    <div id="chapterList"><div class="tocAction"><small>${chapters.length<=1?"Page "+(index+1)+" of "+total():chapters.length+" chapters"}</small><button id="chapterEdit">${icon("plus")} Chapter here</button></div><div id="sections"></div></div>
+    <div id="chapterList"><div class="tocAction"><small>${chapters.length <= 1 ? "Page " + (index + 1) + " of " + total() : chapters.length + " chapters"}</small><button id="chapterEdit">${icon("plus")} Chapter here</button></div><div id="sections"></div></div>
     <div id="bookmarkList"><div class="tocAction"><small>${current.marks.length} saved</small><button id="nameMark">${icon("pen")} Name bookmark</button></div><div id="marks"></div></div>`,
     "drawer contentsDrawer",
   );
@@ -517,7 +528,14 @@ function contents(showMarks = false) {
   selectList(showMarks === true);
   chapterTools();
   const active = activeChapter();
-  function row(host, label, at, number, isCurrent = false, target={page:locationIndex(at),scroll:0}) {
+  function row(
+    host,
+    label,
+    at,
+    number,
+    isCurrent = false,
+    target = { page: locationIndex(at), scroll: 0 },
+  ) {
     const btn = document.createElement("button");
     btn.className = "tocEntry";
     if (isCurrent) btn.setAttribute("aria-current", "location");
@@ -527,11 +545,11 @@ function contents(showMarks = false) {
       "</span><span>" +
       esc(label) +
       "</span><small>p. " +
-      ((isCurrent?index:target.page) + 1) +
+      ((isCurrent ? index : target.page) + 1) +
       "</small>";
     btn.onclick = () => {
       panel.close();
-      if(!isCurrent)go(target.page,target.scroll);
+      if (!isCurrent) go(target.page, target.scroll);
     };
     $(host).append(btn);
   }
@@ -540,7 +558,14 @@ function contents(showMarks = false) {
     // Markdown markers become spaces that pagination skips between pages.
     let at = c.at;
     if (!doc) while (at < sourceText.length && /\s/.test(sourceText[at])) at++;
-    row("#sections", c.name, at, i + 1, c === active || chapters.length===1,chapterTarget(c,at,chapters[i+1]?.at??Infinity));
+    row(
+      "#sections",
+      c.name,
+      at,
+      i + 1,
+      c === active || chapters.length === 1,
+      chapterTarget(c, at, chapters[i + 1]?.at ?? Infinity),
+    );
   });
   for (const at of [...current.marks].sort((a, b) => a - b))
     row(

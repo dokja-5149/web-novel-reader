@@ -21,13 +21,13 @@ function activeBooks() {
   return library.filter((b) => (b.room || "") === prefs.room);
 }
 // Keep any custom library created under the same name in older versions distinct.
-function roomLabel(name){
-  if(!name)return "My Books";
-  if(name==="*")return "All libraries";
-  return name.toLowerCase()==="my books"?name+" (custom)":name;
+function roomLabel(name) {
+  if (!name) return "My Books";
+  if (name === "*") return "All libraries";
+  return name.toLowerCase() === "my books" ? name + " (custom)" : name;
 }
-function newRoomAllowed(name){
- return validRoom(name)&&name.toLowerCase()!=="my books";
+function newRoomAllowed(name) {
+  return validRoom(name) && name.toLowerCase() !== "my books";
 }
 function roomOptions(selected, names = rooms, includeAll = false) {
   const options = [...(includeAll ? ["*"] : []), ...names, ""];
@@ -150,9 +150,7 @@ async function saveRoom(event, old) {
     !newRoomAllowed(name) ||
     rooms.some((r) => r !== old && r.toLowerCase() === name.toLowerCase())
   )
-    return notify(
-      "Choose a unique name other than All libraries or My Books.",
-    );
+    return notify("Choose a unique name other than All libraries or My Books.");
   await changeRooms(old ? [old] : [], name, true);
   panel.close();
   await refresh();

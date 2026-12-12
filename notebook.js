@@ -11,53 +11,81 @@ const kinds = [
   "Highlight",
   "Custom",
 ];
-function notebook(category="",query="",scroll=0) {
-  popup(`<div class="journalHead"><h2>Journal</h2>
+function notebook(category = "", query = "", scroll = 0) {
+  popup(
+    `<div class="journalHead"><h2>Journal</h2>
     <button id="exportNotes" aria-label="Export journal" title="Export journal">${icon("download")}</button></div>
     <div class="journalBook" title="${esc(current.title)}">${esc(current.title)}</div>
     <div class="journalTools"><button id="newEntry" class="primary">${icon("plus")} New entry</button>
-    <button id="characters" aria-pressed="${!!category}">${icon("people")} ${category?"All entries":"Characters"}</button></div>
+    <button id="characters" aria-pressed="${!!category}">${icon("people")} ${category ? "All entries" : "Characters"}</button></div>
     <label class="journalSearch">${icon("search")}<input aria-label="Find entries" placeholder="Find entries" type="search" id="findNote"></label>
-    <div id="entries"></div>`, "drawer journalDrawer",()=>contents());
-  const entries=current.entries||[];
-  const search=$("#findNote");
-  search.value=query;
-  const openEditor=item=>{
-    const top=panel.scrollTop;
-    entryForm(item,()=>notebook(category,search.value,top));
+    <div id="entries"></div>`,
+    "drawer journalDrawer",
+    () => contents(),
+  );
+  const entries = current.entries || [];
+  const search = $("#findNote");
+  search.value = query;
+  const openEditor = (item) => {
+    const top = panel.scrollTop;
+    entryForm(item, () => notebook(category, search.value, top));
   };
-  $("#newEntry").onclick=()=>openEditor({kind:category||"Thought"});
-  $("#characters").onclick=()=>notebook(category?"":"Character");
-  $("#exportNotes").onclick=()=>download(new Blob([JSON.stringify(entries,null,2)],{type:"application/json"}),"Journal.json");
-  function draw(){
-    const q=search.value.toLowerCase().trim();
-    const list=$("#entries");
+  $("#newEntry").onclick = () => openEditor({ kind: category || "Thought" });
+  $("#characters").onclick = () => notebook(category ? "" : "Character");
+  $("#exportNotes").onclick = () =>
+    download(
+      new Blob([JSON.stringify(entries, null, 2)], {
+        type: "application/json",
+      }),
+      "Journal.json",
+    );
+  function draw() {
+    const q = search.value.toLowerCase().trim();
+    const list = $("#entries");
     list.replaceChildren();
-    for(const item of entries){
-      if((category&&item.kind!==category)||!Object.values(item).join(" ").toLowerCase().includes(q))continue;
-      const card=document.createElement("section");
-      card.className="note";
-      const date=new Date(item.updated||item.created);
-      const page=!original()&&Number.isInteger(item.start)?pageFor(item.start):locationIndex(item.at??0);
-      const meta=[item.chapter,item.tags].filter(Boolean).join(" · ");
-      card.innerHTML=`<header><strong>${esc(item.kind)}</strong><time>${Number.isFinite(+date)?date.toLocaleDateString():""}</time></header>
-       ${item.Name?"<b>"+esc(item.Name)+"</b>":""}
-       ${item.passage?"<blockquote>"+esc(item.passage)+"</blockquote>":""}
-       ${item.body?"<p>"+esc(item.body)+"</p>":""}
-       ${meta?'<small>'+esc(meta)+'</small>':""}
-       <div class="noteActions"><button class="noteJump" aria-label="Go to page ${page+1}">${icon("mark")}Page ${page+1}</button>
+    for (const item of entries) {
+      if (
+        (category && item.kind !== category) ||
+        !Object.values(item).join(" ").toLowerCase().includes(q)
+      )
+        continue;
+      const card = document.createElement("section");
+      card.className = "note";
+      const date = new Date(item.updated || item.created);
+      const page =
+        !original() && Number.isInteger(item.start)
+          ? pageFor(item.start)
+          : locationIndex(item.at ?? 0);
+      const meta = [item.chapter, item.tags].filter(Boolean).join(" · ");
+      card.innerHTML = `<header><strong>${esc(item.kind)}</strong><time>${Number.isFinite(+date) ? date.toLocaleDateString() : ""}</time></header>
+       ${item.Name ? "<b>" + esc(item.Name) + "</b>" : ""}
+       ${item.passage ? "<blockquote>" + esc(item.passage) + "</blockquote>" : ""}
+       ${item.body ? "<p>" + esc(item.body) + "</p>" : ""}
+       ${meta ? "<small>" + esc(meta) + "</small>" : ""}
+       <div class="noteActions"><button class="noteJump" aria-label="Go to page ${page + 1}">${icon("mark")}Page ${page + 1}</button>
        <button class="noteEdit">${icon("pen")}Edit</button></div>`;
-      card.querySelector(".noteJump").onclick=()=>{panel.close();go(page)};
-      card.querySelector(".noteEdit").onclick=()=>openEditor(item);
+      card.querySelector(".noteJump").onclick = () => {
+        panel.close();
+        go(page);
+      };
+      card.querySelector(".noteEdit").onclick = () => openEditor(item);
       list.append(card);
     }
-    if(!list.children.length)list.innerHTML="<p>"+(q?"No matching entries.":category?"Add a character with New entry.":"Your notes and highlights will appear here.")+"</p>";
+    if (!list.children.length)
+      list.innerHTML =
+        "<p>" +
+        (q
+          ? "No matching entries."
+          : category
+            ? "Add a character with New entry."
+            : "Your notes and highlights will appear here.") +
+        "</p>";
   }
-  search.oninput=draw;
+  search.oninput = draw;
   draw();
-  panel.scrollTop=scroll;
+  panel.scrollTop = scroll;
 }
-function entryForm(item,returnTo=()=>notebook()) {
+function entryForm(item, returnTo = () => notebook()) {
   const entries = (current.entries ??= []);
   const old = entries.indexOf(item);
   popup(
@@ -121,7 +149,9 @@ function entryForm(item,returnTo=()=>notebook()) {
         ? '<button type="button" id="removeEntry">Delete</button>'
         : "") +
       "</div></form>",
-    "entryEditor",returnTo,"Journal"
+    "entryEditor",
+    returnTo,
+    "Journal",
   );
   const done = async () => {
     await saveMeta(current);
@@ -288,7 +318,10 @@ function selectedText() {
     at: anchor(+article.parentElement.dataset.n),
   };
 }
-$("#annotateBack").onclick=()=>{setSelectionMode(false);contents()};
+$("#annotateBack").onclick = () => {
+  setSelectionMode(false);
+  contents();
+};
 $("#annotateDone").onclick = () => setSelectionMode(false);
 $("#highlight").onclick = () => {
   const selection = selectedText();
@@ -311,7 +344,12 @@ const glossary = {
 $("#define").onclick = () => {
   const word = selectedText()?.passage.trim().toLowerCase();
   if (!word || word.length > 64) return notify("Select one word first.");
-  popup("<h2>" + esc(word) + '</h2><p id="definition"></p>',"",()=>panel.close(),"Select text");
+  popup(
+    "<h2>" + esc(word) + '</h2><p id="definition"></p>',
+    "",
+    () => panel.close(),
+    "Select text",
+  );
   const out = $("#definition");
   out.textContent =
     glossary[word] && Object.hasOwn(glossary, word)
@@ -345,7 +383,8 @@ function searchBook() {
     '<h2>Find in book</h2><form id="lookup"><input aria-label="Search text" required value="' +
       esc(searchTerm) +
       '"><button>Search</button></form><div class="row"><button id="earlier">Previous</button><button id="later">Next</button></div><p id="resultsCount"></p><div id="results"></div>',
-    "drawer",()=>contents(),
+    "drawer",
+    () => contents(),
   );
   const count = $("#resultsCount"),
     results = $("#results");

@@ -494,7 +494,7 @@ textarea {
   resize: vertical;
 }
 .option,
-.drawer:where(:not(.contentsDrawer,.journalDrawer)) button:not(#close) {
+.drawer:where(:not(.contentsDrawer, .journalDrawer)) button:not(#close) {
   display: flex;
   text-align: left;
   justify-content: flex-start;
@@ -1993,33 +1993,174 @@ dialog .roomRow input[type="checkbox"] {
     font-size: 13px;
   }
 }
-#shelf .tile,#shelf .tile *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation}
-.importNames,#fileRooms label{overflow-wrap:anywhere}
-#fileRooms{max-height:32dvh;overflow:auto;padding:0 4px}
-#importBooks select{display:block;width:100%;margin-top:6px}
-#panel #panelBack{display:inline-flex;align-items:center;width:auto;gap:4px;min-height:42px;margin:0 0 10px -6px;padding:4px 8px;border:0;background:none;font-size:14px;color:var(--gold)}
-#panel #panelBack:hover{background:#ffffff0d}
-#panelBack svg{width:16px}
-#selectionTools{display:flex;max-width:98vw;align-items:center}
-#selectionTools button{font-size:14px;padding-inline:10px}
-@media(max-width:360px){#selectionTools button{font-size:13px;padding-inline:7px}}
-.journalDrawer{width:min(430px,96vw);padding:16px 19px}
-.journalHead,.journalTools,.journalSearch,.note header,.noteActions{display:flex;align-items:center;gap:8px}
-.journalHead,.note header,.noteActions{justify-content:space-between}
-.journalHead h2{margin:0}
-.journalHead button{color:var(--gold)}
-.journalBook{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);margin:3px 0 16px}
-.journalTools button{flex:1;padding-inline:6px;font-size:14px;gap:6px;border-radius:12px}
-.journalTools svg,.noteActions svg{width:16px;height:16px}
-.journalDrawer .journalSearch{display:flex;margin:12px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--sub);background:#041921}
-.journalSearch:focus-within{outline:2px solid #66e5c3}
-.journalDrawer #findNote{padding:10px 0;min-width:0;border:0;background:none;margin:0;outline:none;color:var(--pale)}
-.note{padding:15px 0 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.note header{margin-bottom:6px;font-size:13px;color:var(--sub)}
-.note strong{color:var(--gold);font-weight:normal}
-.note p,.note blockquote{white-space:pre-wrap;color:var(--pale);font-size:16px;margin:7px 0;line-height:1.5}
-.note blockquote{padding-left:11px;border-left:2px solid #88ddcf;font-family:Reader,serif}
-.note small{font-size:13px;color:var(--sub)}
-.noteActions button{font-size:14px;gap:5px;padding:0 6px;background:none;border:none;color:#91e3d2}
-.noteActions{margin:2px -6px 0}
-@media(max-width:360px){.journalDrawer{padding-inline:13px}.journalTools button{font-size:13px}}
+#shelf .tile,
+#shelf .tile * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  touch-action: manipulation;
+}
+.importNames,
+#fileRooms label {
+  overflow-wrap: anywhere;
+}
+#fileRooms {
+  max-height: 32dvh;
+  overflow: auto;
+  padding: 0 4px;
+}
+#importBooks select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+#panel #panelBack {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  gap: 4px;
+  min-height: 42px;
+  margin: 0 0 10px -6px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: var(--gold);
+}
+#panel #panelBack:hover {
+  background: #ffffff0d;
+}
+#panelBack svg {
+  width: 16px;
+}
+#selectionTools {
+  display: flex;
+  max-width: 98vw;
+  align-items: center;
+}
+#selectionTools button {
+  font-size: 14px;
+  padding-inline: 10px;
+}
+@media (max-width: 360px) {
+  #selectionTools button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+}
+.journalDrawer {
+  width: min(430px, 96vw);
+  padding: 16px 19px;
+}
+.journalHead,
+.journalTools,
+.journalSearch,
+.note header,
+.noteActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.journalHead,
+.note header,
+.noteActions {
+  justify-content: space-between;
+}
+.journalHead h2 {
+  margin: 0;
+}
+.journalHead button {
+  color: var(--gold);
+}
+.journalBook {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sub);
+  margin: 3px 0 16px;
+}
+.journalTools button {
+  flex: 1;
+  padding-inline: 6px;
+  font-size: 14px;
+  gap: 6px;
+  border-radius: 12px;
+}
+.journalTools svg,
+.noteActions svg {
+  width: 16px;
+  height: 16px;
+}
+.journalDrawer .journalSearch {
+  display: flex;
+  margin: 12px 0 6px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--sub);
+  background: #041921;
+}
+.journalSearch:focus-within {
+  outline: 2px solid #66e5c3;
+}
+.journalDrawer #findNote {
+  padding: 10px 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+  outline: none;
+  color: var(--pale);
+}
+.note {
+  padding: 15px 0 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.note header {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.note strong {
+  color: var(--gold);
+  font-weight: normal;
+}
+.note p,
+.note blockquote {
+  white-space: pre-wrap;
+  color: var(--pale);
+  font-size: 16px;
+  margin: 7px 0;
+  line-height: 1.5;
+}
+.note blockquote {
+  padding-left: 11px;
+  border-left: 2px solid #88ddcf;
+  font-family: Reader, serif;
+}
+.note small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.noteActions button {
+  font-size: 14px;
+  gap: 5px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  color: #91e3d2;
+}
+.noteActions {
+  margin: 2px -6px 0;
+}
+@media (max-width: 360px) {
+  .journalDrawer {
+    padding-inline: 13px;
+  }
+  .journalTools button {
+    font-size: 13px;
+  }
+}

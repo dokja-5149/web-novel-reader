@@ -1,8 +1,9 @@
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
-  download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
-  people:"M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2M18 5a4 4 0 0 1 0 7m1 3q3 1 3 6",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  people:
+    "M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2M18 5a4 4 0 0 1 0 7m1 3q3 1 3 6",
   play: "M6 4v16l13-8z",
   pause: "M8 5v14M16 5v14",
   stop: "M5 5h14v14H5z",

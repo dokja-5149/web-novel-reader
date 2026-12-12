@@ -40,12 +40,7 @@ function bookDetails(b) {
       esc(b.title) +
       "</h2><p>" +
       esc(
-        [
-          b.author,
-          roomLabel(b.room),
-          b.kind.toUpperCase(),
-          b.percent + "%",
-        ]
+        [b.author, roomLabel(b.room), b.kind.toUpperCase(), b.percent + "%"]
           .filter(Boolean)
           .join(" · "),
       ) +

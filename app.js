@@ -15,12 +15,12 @@ function notify(text) {
 function popup(html, style = "", back = null, destination = "Chapters") {
   panel.className = style;
   $("#inside").innerHTML = html;
-  if(back){
-    const button=document.createElement("button");
-    button.id="panelBack";
-    button.innerHTML=icon("back")+"<span>"+esc(destination)+"</span>";
-    button.setAttribute("aria-label","Back to "+destination);
-    button.onclick=back;
+  if (back) {
+    const button = document.createElement("button");
+    button.id = "panelBack";
+    button.innerHTML = icon("back") + "<span>" + esc(destination) + "</span>";
+    button.setAttribute("aria-label", "Back to " + destination);
+    button.onclick = back;
     $("#inside").prepend(button);
   }
   if (!panel.open) panel.showModal();
@@ -32,8 +32,11 @@ panel.addEventListener("close", () => {
   if (current) chromeVisible(true);
 });
 $("#close").onclick = () => panel.close();
-panel.addEventListener("cancel",e=>{
-  if($("#panelBack")){e.preventDefault();$("#panelBack").click()}
+panel.addEventListener("cancel", (e) => {
+  if ($("#panelBack")) {
+    e.preventDefault();
+    $("#panelBack").click();
+  }
 });
 panel.onclick = (e) => {
   if (e.target === panel) {
@@ -183,7 +186,7 @@ async function edit(old = null) {
     $("#query").value = "";
     panel.close();
     await refresh();
-    if(!old)switchRoom(b.room);
+    if (!old) switchRoom(b.room);
   };
 }
 function renameBook(book) {
@@ -207,7 +210,8 @@ function renameBook(book) {
 }
 window.novelumeBack = () => {
   if (panel.open) {
-    if($("#panelBack"))$("#panelBack").click();else panel.close();
+    if ($("#panelBack")) $("#panelBack").click();
+    else panel.close();
     return true;
   }
   if (!current && picking) {

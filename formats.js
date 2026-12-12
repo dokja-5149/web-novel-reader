@@ -165,49 +165,62 @@ async function fileDigest(file) {
   }
   return Array.from(bytes, (v) => v.toString(16).padStart(2, "0")).join("");
 }
-function chooseImport(files){
- const single=files.length===1;
- const defaultRoom=prefs.room==="*"?"":prefs.room;
- popup(`<h2>${single?"Add book":"Add "+files.length+" books"}</h2>
+function chooseImport(files) {
+  const single = files.length === 1;
+  const defaultRoom = prefs.room === "*" ? "" : prefs.room;
+  popup(`<h2>${single ? "Add book" : "Add " + files.length + " books"}</h2>
  <form id="importBooks" class="roomForm">
- <p class="importNames">${esc(files[0].name)}${single?"":" and "+(files.length-1)+" more"}</p>
- <label>${single?"Library":"Library for all books"}<select id="importRoom">${roomOptions(defaultRoom)}
+ <p class="importNames">${esc(files[0].name)}${single ? "" : " and " + (files.length - 1) + " more"}</p>
+ <label>${single ? "Library" : "Library for all books"}<select id="importRoom">${roomOptions(defaultRoom)}
  <option value="*">＋ New library</option></select></label>
  <label id="createDestination" hidden>New library name<input maxlength="60" id="destinationName"></label>
- ${single?"":'<details id="individual"><summary>Choose by file</summary><div id="fileRooms"></div></details>'}
- <div class="row"><button id="acceptBooks" class="primary">Add ${single?"book":"books"}</button><button type="button" id="cancelImport">Cancel</button></div>
+ ${single ? "" : '<details id="individual"><summary>Choose by file</summary><div id="fileRooms"></div></details>'}
+ <div class="row"><button id="acceptBooks" class="primary">Add ${single ? "book" : "books"}</button><button type="button" id="cancelImport">Cancel</button></div>
  </form>`);
- const target=$("#importRoom"),name=$("#destinationName");
- target.onchange=()=>{
-  name.required=target.value==="*";
-  $("#createDestination").hidden=!name.required;
-  if(name.required)name.focus();
- };
- if(!single)$("#individual").ontoggle=e=>{
-   if(!e.target.open||$("#fileRooms").childElementCount)return;
-   for(const file of files){
-    const label=document.createElement("label");
-    label.innerHTML=esc(file.name)+'<select class="perFile"><option value="*">Use group choice</option>'+roomOptions("*")+'</select>';
-    $("#fileRooms").append(label);
-   }
- };
- $("#cancelImport").onclick=()=>panel.close();
- $("#importBooks").onsubmit=e=>{
-   e.preventDefault();
-   const group=target.value==="*"?name.value.trim():target.value;
-   if(target.value==="*"&&(!newRoomAllowed(group)||rooms.some(r=>r.toLowerCase()===group.toLowerCase())))return notify("Choose a unique library name.");
-   const overrides=all(".perFile");
-   const destinations=files.map((_,i)=>overrides[i]&&overrides[i].value!=="*"?overrides[i].value:group);
-   panel.close();
-   importBooks(files,destinations);
- };
+  const target = $("#importRoom"),
+    name = $("#destinationName");
+  target.onchange = () => {
+    name.required = target.value === "*";
+    $("#createDestination").hidden = !name.required;
+    if (name.required) name.focus();
+  };
+  if (!single)
+    $("#individual").ontoggle = (e) => {
+      if (!e.target.open || $("#fileRooms").childElementCount) return;
+      for (const file of files) {
+        const label = document.createElement("label");
+        label.innerHTML =
+          esc(file.name) +
+          '<select class="perFile"><option value="*">Use group choice</option>' +
+          roomOptions("*") +
+          "</select>";
+        $("#fileRooms").append(label);
+      }
+    };
+  $("#cancelImport").onclick = () => panel.close();
+  $("#importBooks").onsubmit = (e) => {
+    e.preventDefault();
+    const group = target.value === "*" ? name.value.trim() : target.value;
+    if (
+      target.value === "*" &&
+      (!newRoomAllowed(group) ||
+        rooms.some((r) => r.toLowerCase() === group.toLowerCase()))
+    )
+      return notify("Choose a unique library name.");
+    const overrides = all(".perFile");
+    const destinations = files.map((_, i) =>
+      overrides[i] && overrides[i].value !== "*" ? overrides[i].value : group,
+    );
+    panel.close();
+    importBooks(files, destinations);
+  };
 }
 
-async function importBooks(files,destinations) {
-  const added=new Set();
-  const startRoom=prefs.room;
+async function importBooks(files, destinations) {
+  const added = new Set();
+  const startRoom = prefs.room;
   const known = await listBooks();
-  for (const [i,file] of files.entries()) {
+  for (const [i, file] of files.entries()) {
     try {
       const kind = file.name.split(".").pop().toLowerCase();
       if (!["pdf", "txt", "epub", "md"].includes(kind))
@@ -250,5 +263,6 @@ async function importBooks(files,destinations) {
     }
   }
   await refresh();
-  if(added.size&&!current&&prefs.room===startRoom)switchRoom(added.size===1?[...added][0]:"*");
+  if (added.size && !current && prefs.room === startRoom)
+    switchRoom(added.size === 1 ? [...added][0] : "*");
 }
