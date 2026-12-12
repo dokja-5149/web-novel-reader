@@ -430,6 +430,10 @@ function updateDock() {
     "  ·  " +
     current.percent +
     "%";
+  if (prefs.numberStyle === "Percent")
+    $("#jump").textContent = current.percent + "%";
+  if (prefs.numberStyle === "Pages left")
+    $("#jump").textContent = total() - end + " pages left";
   $("#prev").disabled = !index && !scrolling();
   $("#next").disabled = end === total() && !scrolling();
   $("#mark").classList.toggle(

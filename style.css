@@ -1493,3 +1493,27 @@ body.annotate #stage article * {
 .static #skyMap button {
   animation: none;
 }
+.settingsNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 22px;
+}
+.settingsNav button {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.native-app .settingsNav button {
+  min-height: 40px;
+}
+#inside h4 {
+  scroll-margin-top: 22px;
+}
+@media (pointer: coarse) {
+  .manage,
+  .item .rename {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

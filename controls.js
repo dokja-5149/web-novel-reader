@@ -87,11 +87,19 @@ function field(key, label, values) {
 }
 function advanced() {
   popup(
-    "<h2>Reading settings</h2><h4>Layout</h4>" +
+    "<h2>Reading settings</h2>" +
       typography() +
-      field("darkPDF", "Invert PDF pages including images") +
+      "<h4>Reading layout</h4>" +
       field("layout", "Pages", ["Auto", "Single", "Double"]) +
       field("scrollRate", "Auto-scroll px/s (0 off)", 'min="0" max="200"') +
+      (!current || doc
+        ? "<h4>PDF</h4>" + field("darkPDF", "Invert PDF pages including images")
+        : "") +
+      field("numberStyle", "Progress label", [
+        "Page and percent",
+        "Percent",
+        "Pages left",
+      ]) +
       "<h4>Page animations</h4>" +
       field("transition", "Turn", [
         "Curl",
@@ -118,6 +126,15 @@ function advanced() {
           field("markKey", "Bookmark")),
     "comfort",
   );
+  const nav = document.createElement("nav");
+  nav.className = "settingsNav";
+  for (const title of all("#inside h4")) {
+    const link = document.createElement("button");
+    link.textContent = title.textContent.split(" · ")[0];
+    link.onclick = () => title.scrollIntoView({ block: "start" });
+    nav.append(link);
+  }
+  $("#inside h2").after(nav);
   bindTypography();
   atmosphere();
   for (const el of all("[data-pref]"))
@@ -126,6 +143,29 @@ function advanced() {
       if (!el.checkValidity() || (el.type !== "checkbox" && !el.value.trim())) {
         advanced();
         return;
+      }
+      if (key.endsWith("Key")) {
+        const reserved = [
+          "ArrowRight",
+          "ArrowLeft",
+          "Escape",
+          "Home",
+          "End",
+          "PageUp",
+          "PageDown",
+          "Backspace",
+        ];
+        if (
+          el.value.length !== 1 ||
+          reserved.includes(el.value) ||
+          Object.keys(defaults).some(
+            (k) => k.endsWith("Key") && k !== key && prefs[k] === el.value,
+          )
+        ) {
+          el.value = prefs[key];
+          notify("Choose a single unused character.");
+          return;
+        }
       }
       prefs[key] =
         el.type === "checkbox"
@@ -136,7 +176,21 @@ function advanced() {
       if (key === "layout") prefs.singlePage = el.value === "Single";
       if (key.endsWith("Color")) prefs.theme = "Custom";
       applyComfort();
-      if (current) layout();
+      if (
+        current &&
+        [
+          "face",
+          "letter",
+          "word",
+          "margin",
+          "align",
+          "leading",
+          "paragraph",
+          "layout",
+          "numberStyle",
+        ].includes(key)
+      )
+        layout();
     };
 }
 function applyControls() {

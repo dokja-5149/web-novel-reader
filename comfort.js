@@ -34,6 +34,7 @@ const defaults = {
   ambient: "Off",
   volume: 25,
   rustle: 0,
+  numberStyle: "Page and percent",
   view: 0,
   scrollRate: 0,
   transition: "Curl",
