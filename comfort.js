@@ -1,0 +1,248 @@
+const defaults = {
+  still: matchMedia("(prefers-reduced-motion:reduce)").matches,
+  animated: true,
+  clear: false,
+  airy: false,
+  contrast: false,
+  big: false,
+  guide: false,
+  sparks: true,
+  awake: false,
+  size: 18,
+  zoom: 1,
+  theme: "Ivory",
+  mode: "book",
+};
+let prefs = { ...defaults };
+try {
+  Object.assign(prefs, JSON.parse(localStorage.getItem("novelume-prefs")));
+} catch {}
+const settings = [
+  ["Motion", "still", "Reduce motion", "Instant page turns and a still sky"],
+  ["", "animated", "Animated backgrounds", "Moving aurora and drifting stars"],
+  [
+    "Reading",
+    "clear",
+    "Readable font",
+    "Atkinson Hyperlegible for easier reading",
+  ],
+  ["", "airy", "Airy spacing", "More room between lines, letters and words"],
+  ["Seeing", "contrast", "High contrast", "Darker print and stronger outlines"],
+  ["", "big", "Larger interface", "Bigger buttons, labels and menus"],
+  [
+    "While reading",
+    "guide",
+    "Reading guide",
+    "A highlight follows your pointer in Scroll mode",
+  ],
+  ["", "sparks", "Click sparks", "A small flourish when you tap a page"],
+  ["", "awake", "Keep screen awake", "Keep this screen on while reading"],
+];
+let lock = null,
+  requesting = false;
+async function wake() {
+  const wanted = () => prefs.awake && current && !document.hidden;
+  if (!wanted()) {
+    await lock?.release();
+    lock = null;
+    return;
+  }
+  if (requesting || (lock && !lock.released)) return;
+  requesting = true;
+  try {
+    lock = await navigator.wakeLock.request("screen");
+    if (!wanted()) {
+      await lock.release();
+      lock = null;
+    }
+  } catch {
+    prefs.awake = false;
+    savePrefs();
+    notify("Screen wake lock is unavailable.");
+    const el = $('[data-setting="awake"]');
+    if (el) el.checked = false;
+  } finally {
+    requesting = false;
+  }
+}
+function savePrefs() {
+  try {
+    localStorage.setItem("novelume-prefs", JSON.stringify(prefs));
+  } catch {
+    notify("Preference storage is unavailable.");
+  }
+}
+function applyComfort() {
+  for (const k of ["clear", "airy", "contrast", "big", "still"])
+    document.body.classList.toggle(k, !!prefs[k]);
+  document.body.classList.toggle("static", !prefs.animated);
+  document.body.dataset.paper = prefs.theme;
+  document.body.style.setProperty("--type", prefs.size + "px");
+  $("#guide").hidden = !(current && scrolling() && prefs.guide);
+  savePrefs();
+  animateSky();
+  wake();
+}
+function comfort() {
+  popup(
+    "<h2>Comfort</h2>" +
+      settings
+        .map(
+          ([group, key, label, detail]) =>
+            (group ? "<h4>" + group + "</h4>" : "") +
+            '<label class="choice"><span>' +
+            label +
+            "<small>" +
+            detail +
+            '</small></span><input type="checkbox" data-setting="' +
+            key +
+            '" ' +
+            (prefs[key] ? "checked" : "") +
+            "></label>",
+        )
+        .join("") +
+      '<button id="reset">Reset to defaults</button>',
+    "comfort",
+  );
+  for (const el of all("[data-setting]"))
+    el.onchange = () => {
+      const k = el.dataset.setting;
+      prefs[k] = el.checked;
+      if (k === "animated" && el.checked) {
+        prefs.still = false;
+        $('[data-setting="still"]').checked = false;
+      }
+      if (k === "still" && el.checked) {
+        prefs.animated = false;
+        $('[data-setting="animated"]').checked = false;
+      }
+      if (k === "guide" && el.checked) prefs.mode = "scroll";
+      applyComfort();
+      if (["big", "airy", "clear", "guide"].includes(k) && current) layout();
+      if (original() && ["clear", "airy"].includes(k))
+        notify("Use Aa → Text view for PDF typography.");
+    };
+  const keep = $('[data-setting="awake"]');
+  if (!navigator.wakeLock) {
+    keep.disabled = true;
+    keep.previousElementSibling.querySelector("small").textContent =
+      "Unavailable in this browser";
+  }
+  $("#reset").onclick = () => {
+    prefs = { ...defaults };
+    applyComfort();
+    layout();
+    comfort();
+  };
+}
+function appearance() {
+  const fixed = original();
+  popup(
+    "<h2>Appearance</h2>" +
+      (doc
+        ? '<div class="row"><button id="original" class="' +
+          (fixed ? "active" : "") +
+          '">Original PDF</button><button id="reflow" class="' +
+          (!fixed ? "active" : "") +
+          '">Text view</button></div>'
+        : "") +
+      '<label class="slider">' +
+      (fixed ? "Page zoom" : "Text size") +
+      ' <output></output><input aria-label="' +
+      (fixed ? "Page zoom" : "Text size") +
+      '" type="range" ' +
+      (fixed
+        ? 'min="100" max="250" step="10" value="' + Math.round(prefs.zoom * 100)
+        : 'min="13" max="36" step="1" value="' + prefs.size) +
+      '"></label>' +
+      (fixed
+        ? "<small>Zoom in to pan a single page. Choose Text view to resize selectable text.</small>"
+        : '<h4>Paper</h4><div class="row">' +
+          ["Ivory", "White", "Night"]
+            .map(
+              (t) =>
+                '<button data-theme="' +
+                t +
+                '" class="' +
+                (prefs.theme === t ? "active" : "") +
+                '">' +
+                t +
+                "</button>",
+            )
+            .join("") +
+          '</div><p id="sample">The sky was full of stars.</p>') +
+      '<button id="moreComfort">Comfort settings</button>',
+    "appearance",
+  );
+  const input = $(".slider input");
+  const output = () => {
+    $("output").textContent = input.value + (fixed ? "%" : " px");
+  };
+  output();
+  input.oninput = () => {
+    if (fixed) prefs.zoom = input.value / 100;
+    else prefs.size = +input.value;
+    output();
+    applyComfort();
+    queueLayout();
+  };
+  input.onchange = () => {
+    clearTimeout(resizeTimer);
+    layout();
+  };
+  for (const el of all("[data-theme]"))
+    el.onclick = () => {
+      prefs.theme = el.dataset.theme;
+      applyComfort();
+      appearance();
+    };
+  $("#moreComfort").onclick = comfort;
+  if (doc) {
+    $("#original").onclick = () => {
+      current.reflow = false;
+      layout();
+      appearance();
+    };
+    $("#reflow").onclick = async () => {
+      const target = current;
+      if (!pdfText) {
+        const btn = $("#reflow");
+        btn.disabled = true;
+        let text = "",
+          offsets = [],
+          hasText = false;
+        try {
+          for (let i = 0; i < doc.numPages; i++) {
+            btn.textContent = "Reading " + (i + 1) + " / " + doc.numPages;
+            const t = await extractPage(doc, i);
+            if (current !== target || !btn.isConnected || !panel.open) return;
+            offsets.push(text.length);
+            if (t) hasText = true;
+            text +=
+              (t ||
+                "No selectable text on this page. Choose Original PDF to see the image.") +
+              "\n\n";
+          }
+          if (!hasText) {
+            notify("This PDF has no selectable text. Use page zoom.");
+            return;
+          }
+          pdfText = text;
+          pdfOffsets = offsets;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Text view";
+        }
+      }
+      sourceText = pdfText;
+      current.reflow = true;
+      layout();
+      appearance();
+    };
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  wake();
+  animateSky();
+});
+stage.onpointermove = (e) => ($("#guide").style.top = e.clientY - 19 + "px");
