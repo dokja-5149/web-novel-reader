@@ -4,7 +4,7 @@ async function pdfDocument(file) {
     pdfModule =
       import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
   const pdf = await pdfModule;
-  pdf.GlobalWorkerOptions.workerSrc =
+  pdf.GlobalWorkerOptions.workerSrc ||=
     "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
   const task = pdf.getDocument({
     data: await file.arrayBuffer(),
@@ -146,7 +146,7 @@ function plainText(text) {
     /^(?:# |chapter\s+|part\s+|prologue|epilogue).*$/gim,
   ))
     toc.push({ name: m[0].replace(/^# /, ""), at: m.index });
-  return { text, toc };
+  return { text: text.replace(/^# /gm, "  "), toc };
 }
 async function importBooks(files) {
   panel.close();
