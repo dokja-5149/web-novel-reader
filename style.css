@@ -1089,3 +1089,14 @@ dialog .choice:has(input:disabled) {
 #toast {
   pointer-events: none;
 }
+
+/* Reader surfaces must not trigger WebView selection or tap overlays. */
+#spread, #spread *, #stage canvas { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#spread canvas { -webkit-user-drag: none; }
+#spread, .paper, .facsimile { border: 0; outline: 0; }
+.facsimile { background: transparent; }
+.facsimile canvas { object-fit: contain; }
+.turn .reverse { background: var(--paper); }
+.turn .reverse.facsimile { background: white; }
+.turn .shine { opacity: .65; }
+.item .rename { position: absolute; right: 6px; bottom: 0; min-width: 34px; min-height: 34px; padding: 4px; }
