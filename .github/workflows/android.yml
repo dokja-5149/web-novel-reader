@@ -35,17 +35,36 @@ jobs:
           mkdir -p android/app/src/main/res/drawable
           cp native/launcher.xml android/app/src/main/res/drawable/brand_launcher.xml
           sed -i 's|@mipmap/ic_launcher_round|@drawable/brand_launcher|g; s|@mipmap/ic_launcher|@drawable/brand_launcher|g' android/app/src/main/AndroidManifest.xml
+      - name: Use established signing key when configured
+        env:
+          KEY_B64: ${{ secrets.NOVELUME_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KEY_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
+          else
+            echo "::warning::Temporary debug key. Back up before replacing an installation."
+          fi
       - run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Novelume.apk
+      - name: Verify package, version and signature
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Novelume.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Novelume.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Novelume.apk > badging.txt
+          grep "package: name='io.github.dokja5149.novelume'" badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Novelume-Android
           path: Novelume.apk
-      - name: Publish Android installer
+      - name: Publish Android and PC builds
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-${GITHUB_RUN_NUMBER}" Novelume.apk --target "$GITHUB_SHA" --title "Novelume Android build ${GITHUB_RUN_NUMBER}" --notes "Installable Android debug APK with native system bar spacing."
+          gh release create "android-${GITHUB_RUN_NUMBER}" Novelume.apk dist/Novelume.html --target "$GITHUB_SHA" --title "Novelume Android build ${GITHUB_RUN_NUMBER}" --notes "Export your library before updating. Debug APK signatures may differ. Also includes the offline PC reader."
+          gh release view "android-${GITHUB_RUN_NUMBER}" --json assets --jq '.assets[].name' > assets.txt
+          grep -Fx Novelume.apk assets.txt
+          grep -Fx Novelume.html assets.txt
