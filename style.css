@@ -1576,3 +1576,4 @@ dialog .roomRow input[type=checkbox]{width:23px;height:23px;flex:none;accent-col
 .pickable.spineItem .tile{height:100%}
 .pickable.spineItem .tile:after{right:50%;transform:translateX(50%)}
 @media(max-width:620px){#selectionBar{gap:6px;padding:8px}#selectionBar button{font-size:14px;padding-inline:10px}}
+.deletionList{max-height:32vh;overflow:auto;overflow-wrap:anywhere;padding-left:22px;color:var(--sub)}

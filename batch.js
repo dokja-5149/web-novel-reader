@@ -101,3 +101,18 @@ $("#batchMove").onclick=()=>{
    switchRoom(dest);
  };
 };
+$("#batchDelete").onclick=()=>{
+ const books=visibleBooks.filter(b=>picked.has(b.id));
+ if(!books.length)return;
+ popup('<h2>Delete '+books.length+' books?</h2><p>This permanently removes the selected files, progress, bookmarks, journals and notes from this device. Export a backup first if needed.</p><ul class="deletionList">'+books.map(b=>'<li>'+esc(b.title)+' · '+esc(b.room||"Unassigned")+'</li>').join("")+'</ul><div class="row"><button id="keepBooks">Cancel</button><button id="confirmDelete" class="danger">Delete permanently</button></div>');
+ $("#keepBooks").onclick=()=>panel.close();
+ $("#confirmDelete").onclick=async e=>{
+  e.target.disabled=true;
+  try{
+    await transaction(["books","files"],(records,files)=>{
+     for(const b of books){records.delete(b.id);files.delete(b.id)}
+    });
+    await finishBatch(books.length+" books deleted");
+  }finally{e.target.disabled=false}
+ };
+};
