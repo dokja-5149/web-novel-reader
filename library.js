@@ -95,7 +95,7 @@ async function snapshot() {
     "quality",
   ])
     delete preferences[k];
-  return { novelume: 1, entries, preferences };
+  return { novelume: 1, entries, preferences, libraries:roomList(rooms,entries.map(e=>e.meta)) };
 }
 async function backup() {
   await download(
@@ -135,6 +135,7 @@ async function restore(file, sync = false) {
       )
         throw Error("Invalid backup");
       const meta = newBook(m.title, m.kind);
+      meta.room=validRoom(m.room)?m.room:"";
       if (sync) {
         if (!/^[a-f0-9-]{36}$/i.test(m.id)) throw Error("Invalid sync ID");
         meta.id = m.id;
@@ -184,6 +185,9 @@ async function restore(file, sync = false) {
     }
   } else throw Error("Choose a Novelume or Seven Winds JSON backup.");
   await transaction(["books", "files"], (books, files) => {
+    const imported=Array.isArray(data.libraries)?data.libraries:[];
+    const catalog=files.get(catalogKey);
+    catalog.onsuccess=()=>files.put(roomList([...(catalog.result??starterRooms),...imported],list.map(([m])=>m)),catalogKey);
     for (const [m, f] of list) {
       books.put(m, m.id);
       files.put(f, m.id);

@@ -74,8 +74,8 @@ function menu() {
         )
         .join("") +
       '</div><h4>Backups</h4><div class="row"><button id="backup" ' +
-      (!library.length ? "disabled" : "") +
-      '>Export library</button><button id="restore">Restore library</button></div><p>Books and reading progress stay in this browser. Export a backup before clearing site data or switching devices.</p>',
+      (!library.length && !rooms.length ? "disabled" : "") +
+      '>Export library</button><button id="restore">Restore library</button></div><p>Export includes all libraries and their books. Export a backup before clearing site data or switching devices.</p>',
   );
   bindViews();
   $("#stats").onclick = dashboard;
