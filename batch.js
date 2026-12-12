@@ -1,10 +1,12 @@
 let picking=false,visibleBooks=[];
 const picked=new Set();
+let rangeStart;
 function setPicking(on){
- picking=on;picked.clear();renderShelf();
+ picking=on;picked.clear();rangeStart=null;renderShelf();
 }
 function syncSelection(books){
  visibleBooks=books;
+ rangeStart=null;
  const available=new Set(books.map(b=>b.id));
  for(const id of picked)if(!available.has(id))picked.delete(id);
  $("#selectBooks").disabled=!books.length&&!picking;
@@ -28,7 +30,18 @@ function bindTile(item,b){
    tile.setAttribute("aria-pressed",String(picked.has(b.id)));
    tile.setAttribute("aria-label","Select "+b.title);
  }
- tile.onclick=()=>{
+ tile.onclick=e=>{
+   if(e.shiftKey&&rangeStart){
+     const from=visibleBooks.findIndex(book=>book.id===rangeStart);
+     const to=visibleBooks.indexOf(b);
+     if(from>=0&&to>=0){
+       for(const book of visibleBooks.slice(Math.min(from,to),Math.max(from,to)+1))picked.add(book.id);
+       const y=window.scrollY;
+       renderShelf();window.scrollTo(0,y);
+       return;
+     }
+   }
+   rangeStart=b.id;
    if(picked.has(b.id))picked.delete(b.id);else picked.add(b.id);
    update();updatePicked();
  };

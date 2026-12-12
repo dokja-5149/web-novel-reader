@@ -25,6 +25,9 @@ def exercise(page):
     page.select_option("#shelfView", "3")
     assert ev("all('.spineRow').map(r=>r.childElementCount)") == [10, 10, 1]
     click("#selectBooks")
+    page.locator(".spine").nth(1).click()
+    page.locator(".spine").nth(7).click(modifiers=["Shift"])
+    assert ev("picked.size===7")
     click("#pickAll")
     page.fill("#query", "Book 1")
     assert ev("picked.size") == 11
