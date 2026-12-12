@@ -227,7 +227,12 @@ function cancelHold(){
   heldBook=null;
 }
 const holdShelf=$("#shelf");
+let blockReleaseClick=false;
+holdShelf.addEventListener("click",e=>{
+ if(blockReleaseClick&&e.detail){blockReleaseClick=false;e.preventDefault();e.stopImmediatePropagation()}
+},true);
 holdShelf.addEventListener("pointerdown",e=>{
+  blockReleaseClick=false;
   cancelHold();
   const tile=e.target.closest(".tile");
   if(!tile||!e.isPrimary||e.button!==0||picking||current||panel.open)return;
@@ -236,6 +241,7 @@ holdShelf.addEventListener("pointerdown",e=>{
     cancelHold();
     if(!tile.isConnected||panel.open||current||picking||document.hidden)return;
     const top=tile.getBoundingClientRect().top;
+    blockReleaseClick=true;
     picked.clear();picked.add(id);
     picking=true;renderShelf();
     const selected=holdShelf.querySelector(".chosen .tile");
