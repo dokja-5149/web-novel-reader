@@ -9,11 +9,11 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         int code = event.getKeyCode();
-        if (getBridge() != null && (code == 24 || code == 25)) {
+        if (getBridge() != null && (code == android.view.KeyEvent.KEYCODE_VOLUME_UP || code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
             com.getcapacitor.PluginHandle plugin = getBridge().getPlugin("Reading");
             if (plugin != null && ((ReadingPlugin)plugin.getInstance()).volumeKeys) {
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0)
-                    getBridge().getWebView().evaluateJavascript(code == 25 ? "turn(1)" : "turn(-1)", null);
+                    getBridge().getWebView().evaluateJavascript(code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ? "turn(1)" : "turn(-1)", null);
                 return true;
             }
         }

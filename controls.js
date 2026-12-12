@@ -13,6 +13,7 @@ function nativeControls() {
     volumeKeys: !!(
       current &&
       prefs.volumeKeys &&
+      !selecting &&
       !panel.open &&
       !document.hidden
     ),
