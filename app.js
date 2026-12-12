@@ -82,6 +82,7 @@ function menu() {
       panel.close();
     };
   $("#backup").onclick = backup;
+  if(crypto.subtle){$("#inside").insertAdjacentHTML("beforeend",'<button id="sync">Encrypted sync</button>');$("#sync").onclick=syncDialog}
   $("#restore").onclick = () => $("#import").click();
 }
 async function edit(old = null) {

@@ -71,12 +71,17 @@ function dataURL(blob) {
     r.readAsDataURL(blob);
   });
 }
-async function backup() {
+async function snapshot() {
   const entries = [];
   for (const meta of await listBooks())
     entries.push({ meta, file: await dataURL(await getFile(meta.id)) });
-  download(
-    new Blob([JSON.stringify({ novelume: 1, entries, preferences: prefs })], {
+  const preferences={...prefs};
+  for(const k of ["haptic","volumeKeys","voice","awake","statistics","battery","quality"])delete preferences[k];
+  return {novelume:1,entries,preferences};
+}
+async function backup() {
+  await download(
+    new Blob([JSON.stringify(await snapshot())], {
       type: "application/json",
     }),
     "Novelume.json",
@@ -88,7 +93,7 @@ function validCover(v) {
     /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v)
   );
 }
-async function restore(file) {
+async function restore(file,sync=false) {
   const data = JSON.parse(await file.text());
   let list = [];
   if (Array.isArray(data)) {
@@ -112,6 +117,10 @@ async function restore(file) {
       )
         throw Error("Invalid backup");
       const meta = newBook(m.title, m.kind);
+      if(sync){
+        if(!/^[a-f0-9-]{36}$/i.test(m.id))throw Error("Invalid sync ID");
+        meta.id=m.id;
+      }
       Object.assign(meta, {
         author: String(m.author || ""),
         cover: validCover(m.cover) ? m.cover : "",
@@ -143,7 +152,7 @@ async function restore(file) {
       files.put(f, m.id);
     }
   });
-  if (data.preferences && confirm("Also restore appearance and reading settings on this device?")) {
+  if (data.preferences && (sync || confirm("Also restore appearance and reading settings on this device?"))) {
     for (const key of Object.keys(defaults)) {
       if (typeof data.preferences[key] === typeof defaults[key] && !["haptic","volumeKeys","awake"].includes(key))
         prefs[key] = data.preferences[key];
