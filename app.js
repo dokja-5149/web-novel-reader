@@ -53,7 +53,7 @@ function addMenu() {
 }
 function menu() {
   popup(
-    '<h2>My bookshelf</h2>'+'<button id="stats">Reading history</button>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
+    '<h2>My bookshelf</h2>'+'<button id="stats">Reading history</button><button id="skyButton">Constellation</button>'+libraryViews()+groups()+'<h4>Sort by</h4><div class="row">' +
       ["Recent","Title","Author","Added","Opened","Progress","Status"]
         .map(
           (s) =>
@@ -72,6 +72,7 @@ function menu() {
   );
   bindViews();
   $("#stats").onclick=dashboard;
+  $("#skyButton").onclick=constellation;
   $("#bulk").onclick=bulk;
   $('[data-pref="group"]').onchange=e=>{prefs.group=e.target.value;savePrefs();renderShelf();panel.close()};
   for (const btn of all("[data-order]"))

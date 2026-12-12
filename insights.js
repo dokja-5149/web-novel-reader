@@ -48,3 +48,33 @@ function dashboard(){
     session=null;await refresh();dashboard();
   };
 }
+function constellation(){
+  const completed=library.filter(b=>b.status==='Completed');
+  const groups=[...new Set(completed.map(b=>b.constellation||'Night sky'))];
+  popup('<h2>Reading constellation</h2>'+(groups.length?'<select aria-label="Constellation" id="skyGroup">'+groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select><div id="skyMap"></div><div id="starBook"></div>':'<p>Set a book’s status to Completed in Edit book → Organize. Give it a constellation name and a star symbol to personalize your sky.</p>'));
+  if(!groups.length)return;
+  function draw(){
+    const books=completed.filter(b=>(b.constellation||'Night sky')===$('#skyGroup').value);
+    const sky=$('#skyMap');
+    sky.replaceChildren();
+    $('#starBook').replaceChildren();
+    const columns=Math.max(2,Math.floor(sky.clientWidth/66));
+    const points=[];
+    books.forEach((b,i)=>{
+      const star=document.createElement('button');
+      const x=32+i%columns*66+10*Math.sin(i*4),y=44+Math.floor(i/columns)*88+20*Math.cos(i*2);
+      points.push(x+','+y);
+      star.style.left=x+'px';star.style.top=y+'px';star.style.animationDelay=-i*.45+'s';
+      star.textContent=Array.from(b.star||'✦')[0];star.title=b.title;star.setAttribute('aria-label',b.title);
+      star.onclick=()=>{
+        $('#starBook').innerHTML='<div class="row">'+(b.cover?'<img width="54" alt="" src="'+esc(b.cover)+'">':'')+'<b>'+esc(b.title)+'</b><small>'+new Date(b.completed).toLocaleDateString()+'</small><button>Read again</button></div>';
+        $('#starBook button').onclick=()=>openBook(b);
+      };
+      sky.append(star);
+    });
+    sky.style.height=Math.ceil(books.length/columns)*88+'px';
+    sky.insertAdjacentHTML('afterbegin','<svg width="100%" height="100%"><polyline fill="none" stroke="#ffe29d66" points="'+points.join(' ')+'"/></svg>');
+    sky.querySelector('button').click();
+  }
+  $('#skyGroup').onchange=draw;draw();
+}
