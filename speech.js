@@ -1,6 +1,5 @@
 let speechRun = 0,
   speaking = false,
-  voiceNames = [],
   lines = [],
   line = 0,
   narratedPage = -1;
@@ -81,23 +80,67 @@ function skipSentence(direction) {
   say(narratedPage, next);
 }
 native?.addListener("finished", (e) => finishedVoice(e.id, e.error));
+function voiceLocale(tag) {
+  try{
+    const locale=new Intl.Locale(tag.replaceAll("_","-"));
+    const name=(type,code)=>code&&new Intl.DisplayNames(["en"],{type,fallback:"none"}).of(code);
+    return {language:name("language",locale.language)||"Other", region:name("region",locale.region)||""};
+  }catch{
+    const code=String(tag).split(/[-_]/)[0].toLowerCase();
+    return {language:({en:"English",hi:"Hindi",de:"German",fr:"French",es:"Spanish",ja:"Japanese",zh:"Chinese",ko:"Korean",it:"Italian",bn:"Bengali",ta:"Tamil",te:"Telugu"})[code]||"Other",region:""};
+  }
+}
+function bindVoices(voices) {
+ const language=$("#voiceLanguage"), variant=$("#voiceVariant");
+ const groups=new Map();
+ for(const voice of voices){
+   const {language,region}=voiceLocale(voice.lang);
+   if(!groups.has(language))groups.set(language,[]);
+   groups.get(language).push({id:voice.name,region});
+ }
+ const names=[...groups.keys()].sort((a,b)=>a.localeCompare(b));
+ if(!native){names.unshift("System default");groups.set("System default",[{id:"System default",region:""}])}
+ language.replaceChildren(...names.map(name=>new Option(name,name)));
+ const currentLanguage=names.find(name=>groups.get(name).some(v=>v.id===prefs.voice));
+ language.value=currentLanguage||names.find(name=>name===voiceLocale(navigator.language).language)||names[0];
+ function showVariants(){
+   const list=groups.get(language.value);
+   list.sort((a,b)=>a.region.localeCompare(b.region)||a.id.localeCompare(b.id));
+   const totals=new Map(),seen=new Map();
+   for(const {region} of list)totals.set(region,(totals.get(region)||0)+1);
+   variant.replaceChildren(...list.map(({id,region})=>{
+     const number=(seen.get(region)||0)+1;seen.set(region,number);
+     const label=region&&totals.get(region)===1?region:(region?region+" · ":"")+"Voice "+number;
+     return new Option(label,id,false,id===prefs.voice);
+   }));
+   variant.parentElement.hidden=list.length<2;
+   prefs.voice=variant.value;
+ }
+ language.onchange=()=>{showVariants();savePrefs()};
+ variant.onchange=()=>{prefs.voice=variant.value;savePrefs()};
+ showVariants();
+}
 async function narration() {
-  voiceNames = native
-    ? (await native.voices()).names
-    : speechSynthesis.getVoices().map((v) => v.name);
-  if (!native) voiceNames.unshift("System default");
-  if (!voiceNames.length)
-    return notify("Install an offline speech voice first.");
-  if (!voiceNames.includes(prefs.voice)) prefs.voice = voiceNames[0];
+  const origin=$("#narrate");
+  const voices=native?(await native.voices()).voices:speechSynthesis.getVoices();
+  if(!origin?.isConnected||!panel.open)return;
+  if(native&&!voices.length)return notify("Install an offline speech voice first.");
   popup(
     "<h2>Read aloud</h2>" +
-      field("voice", "Voice", voiceNames) +
+      '<label class="choice">Language<select id="voiceLanguage"></select></label><label class="choice">Voice<select id="voiceVariant"></select></label>' +
       field("rate", "Speed", 'min="0.5" max="2" step="0.1"') +
       field("follow", "Highlight sentence in text view") +
-      '<p>Pause and resume at sentence boundaries. Browser voices may use online services.</p><div class="row"><button id="play">Read here</button><button id="pause">' +
+      '<p>Pause and resume at sentence boundaries.'+(native?'':' Browser voices may use online services.')+'</p><div class="row"><button id="play">Read here</button><button id="pause">' +
       (speaking ? "Pause" : "Resume") +
       '</button><button id="rewind">Previous</button><button id="forward">Next</button><button id="silence">Stop</button></div>',
   );
+  bindVoices(voices);
+  if(!native){
+    const control=$("#voiceLanguage");
+    const refresh=()=>{if(control.isConnected&&panel.open)bindVoices(speechSynthesis.getVoices())};
+    speechSynthesis.addEventListener?.("voiceschanged",refresh);
+    panel.addEventListener("close",()=>speechSynthesis.removeEventListener?.("voiceschanged",refresh),{once:true});
+  }
   for (const el of all("[data-pref]"))
     el.onchange = () => {
       prefs[el.dataset.pref] =

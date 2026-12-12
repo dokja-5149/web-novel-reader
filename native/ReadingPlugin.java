@@ -47,9 +47,14 @@ public class ReadingPlugin extends Plugin {
         JSArray list = new JSArray();
         if (ready && speech.getVoices() != null)
             for (android.speech.tts.Voice voice : speech.getVoices())
-                if (!voice.isNetworkConnectionRequired()) list.put(voice.getName());
+                if (!voice.isNetworkConnectionRequired()) {
+                    JSObject entry = new JSObject();
+                    entry.put("name", voice.getName());
+                    entry.put("lang", voice.getLocale().toLanguageTag());
+                    list.put(entry);
+                }
         JSObject result = new JSObject();
-        result.put("names", list);
+        result.put("voices", list);
         call.resolve(result);
     }
     @PluginMethod public void read(PluginCall call) {

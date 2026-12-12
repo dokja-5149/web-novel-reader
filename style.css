@@ -1805,3 +1805,4 @@ dialog .roomRow input[type="checkbox"] {
 #panel.contentsDrawer button:hover:not(#close){background-color:#ffffff0b}
 @media(max-width:370px){.contentsDrawer{padding-inline:12px}#bookTools button{font-size:12px}.tocSwitch button{font-size:14px}}
 .tocSwitch button{flex:1}#panel .tocEntry{width:100%;text-align:left;overflow-wrap:anywhere}
+#voiceLanguage,#voiceVariant{max-width:65%;width:65%;min-width:0}
