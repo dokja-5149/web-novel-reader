@@ -81,6 +81,7 @@ def exercise(page):
     click("#newRoom button")
     wait("prefs.room==='Read later'")
     page.set_input_files("#files", {"name": "Bright.txt", "mimeType": "text/plain", "buffer": b"Sunrise."})
+    page.click("#acceptBooks")
     wait("activeBooks().length===1")
     click("#sort")
     click("#libraries")

@@ -16,6 +16,7 @@ def test_touch(page):
     tap, wait, ev = page.tap, page.wait_for_function, page.evaluate
     page.set_input_files("#files", {"name": "Dawn.txt", "mimeType": "text/plain",
                                     "buffer": b"Winter snow and stars. " * 550})
+    page.tap("#acceptBooks")
     tap(".tile")
     wait("columns===1 && !!document.querySelector('article')")
     assert ev("getComputedStyle(document.querySelector('article')).userSelect==='none'")

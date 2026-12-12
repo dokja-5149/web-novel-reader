@@ -172,6 +172,7 @@ async function edit(old = null) {
     $("#query").value = "";
     panel.close();
     await refresh();
+    if(!old)switchRoom(b.room);
   };
 }
 function renameBook(book) {
@@ -317,7 +318,7 @@ $("#sort").onclick = menu;
 $("#files").onchange = (e) => {
   const files = [...e.target.files];
   e.target.value = "";
-  if (files.length) importBooks(files);
+  if (files.length) chooseImport(files);
 };
 $("#import").onchange = async (e) => {
   const file = e.target.files[0];
@@ -338,7 +339,7 @@ document.ondrop = (e) => {
   e.preventDefault();
   $("#shelf").classList.remove("hover");
   if (!current && e.dataTransfer.files.length)
-    importBooks([...e.dataTransfer.files]);
+    chooseImport([...e.dataTransfer.files]);
 };
 $("#back").onclick = leave;
 $("#toc").onclick = contents;

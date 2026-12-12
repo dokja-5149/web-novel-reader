@@ -2008,3 +2008,6 @@ dialog .roomRow input[type="checkbox"] {
   }
 }
 #shelf .tile,#shelf .tile *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation}
+.importNames,#fileRooms label{overflow-wrap:anywhere}
+#fileRooms{max-height:32dvh;overflow:auto;padding:0 4px}
+#importBooks select{display:block;width:100%;margin-top:6px}

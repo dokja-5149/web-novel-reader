@@ -91,6 +91,7 @@ def test_reader(page, folder):
     click("#back")
     print("Page folds, text size, settings, bookmarks and resume passed.")
     page.set_input_files("#files", fixtures(folder))
+    page.click("#acceptBooks")
     page.wait_for_function("library.length===3")
     page.locator(".tile").filter(has_text="Voyage").click()
     page.wait_for_selector("article")

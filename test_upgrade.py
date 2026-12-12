@@ -17,6 +17,7 @@ def upgrade(page, folder):
     book = folder / "Voyager.md"
     book.write_text("\n".join("# Chapter %d\n" % i + "A winter moon. " * 100 for i in range(25)))
     page.set_input_files("#files", [book, *fixtures(folder)])
+    page.click("#acceptBooks")
     wait("library.length===3")
     for i in [1, 2, 0]:
         click("#sort")

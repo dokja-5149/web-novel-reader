@@ -35,6 +35,10 @@ async function storeBook(b, file) {
   await transaction(["books", "files"], (books, files) => {
     books.put(b, b.id);
     files.put(file, b.id);
+    if(b.room&&!rooms.includes(b.room)){
+      const names=files.get(catalogKey);
+      names.onsuccess=()=>files.put(roomList(names.result??starterRooms,[b]),catalogKey);
+    }
   });
 }
 async function deleteBook(b) {

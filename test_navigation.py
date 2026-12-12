@@ -32,6 +32,7 @@ def exercise(browser, width, native):
     click = page.tap if native else page.click
     page.set_input_files("#files", {"name": "Story.md", "mimeType": "text/plain",
                                     "buffer": b"# A\nClouds\n# B\nMoon\n# C\nSun"})
+    click("#acceptBooks")
     page.wait_for_selector(".tile")
     assert page.locator("#home #shelfTools,#home .manage,#home .rename").count() == 0
     click("#sort")
