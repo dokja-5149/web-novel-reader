@@ -1,6 +1,7 @@
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
+  check:"M4 4h16v16H4z M8 12l3 3 5-6",
   book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
   settings:
     "M9 4l1-2h4l1 2 2 1 2-.4 2 3-1 2v4l1 2-2 3-2-.4-2 1-1 2h-4l-1-2-2-1-2 .4-2-3 1-2v-4l-1-2 2-3 2 .4z M15.5 12a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0",

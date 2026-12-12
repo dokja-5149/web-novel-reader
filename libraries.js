@@ -53,7 +53,7 @@ function roomCounts() {
 }
 function drawRooms() {
   $("#shelfView").value = prefs.view;
-  $("#density").hidden = prefs.view !== 3;
+  $("#densityRow").hidden = prefs.view !== 3;
   $("#density").value = prefs.density;
   const select = $("#room");
   select.innerHTML = roomOptions(prefs.room, rooms, true);
@@ -63,7 +63,7 @@ function drawRooms() {
       " · " +
       (option.value === "*" ? library.length : counts.get(option.value) || 0);
 }
-$("#room").onchange = (e) => switchRoom(e.target.value);
+
 function manageRooms() {
   popup(
     '<h2>Libraries</h2><form class="roomForm" id="newRoom"><label>New library<input required maxlength="60" placeholder="e.g. Manga" name="name"></label><button class="primary">Create and open</button></form><div id="roomRows"></div>',
@@ -149,7 +149,7 @@ async function saveRoom(event, old) {
   await refresh();
   switchRoom(name);
 }
-$("#libraries").onclick = manageRooms;
+
 const selectedRooms = () => all(".roomRow input:checked").map((el) => el.value);
 function updateRoomActions() {
   const count = selectedRooms().length;

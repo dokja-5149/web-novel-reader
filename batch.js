@@ -13,8 +13,6 @@ function syncSelection(books) {
   rangeStart = null;
   const available = new Set(books.map((b) => b.id));
   for (const id of picked) if (!available.has(id)) picked.delete(id);
-  $("#selectBooks").disabled = !books.length && !picking;
-  $("#selectBooks").textContent = picking ? "Cancel" : "Select";
   $("#selectionBar").hidden = !picking;
   document.body.classList.toggle("picking", picking);
   updatePicked();
@@ -63,7 +61,6 @@ function bindTile(item, b) {
   };
   update();
 }
-$("#selectBooks").onclick = () => setPicking(!picking);
 $("#cancelPick").onclick = () => setPicking(false);
 $("#pickAll").onclick = () => {
   if (picked.size === visibleBooks.length) picked.clear();

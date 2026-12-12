@@ -56,28 +56,13 @@ function addMenu() {
 }
 function menu() {
   popup(
-    "<h2>My bookshelf</h2>" +
-      '<button id="stats">Reading history</button><button id="skyButton">Constellation</button>' +
-      libraryViews() +
-      groups() +
-      '<h4>Sort by</h4><div class="row">' +
-      ["Recent", "Title", "Author", "Added", "Opened", "Progress", "Status"]
-        .map(
-          (s) =>
-            '<button class="' +
-            (s === ordering ? "active" : "") +
-            '" data-order="' +
-            s +
-            '">' +
-            s +
-            "</button>",
-        )
-        .join("") +
-      '</div><h4>Backups</h4><div class="row"><button id="backup" ' +
-      (!library.length && !rooms.length ? "disabled" : "") +
-      '>Export library</button><button id="restore">Restore library</button></div><p>Export includes all libraries and their books. Export a backup before clearing site data or switching devices.</p>',
+    '<h2>Bookshelf</h2>'+shelfControls()+
+    '<details><summary>Filters & collections</summary>'+groups()+'</details>'+
+    '<details><summary>Reading history & constellation</summary><div class="row"><button id="stats">Reading history</button><button id="skyButton">Constellation</button></div></details>'+
+    '<details><summary>Backup & sync</summary><div class="row" id="transfers"><button id="backup" '+(!library.length&&!rooms.length?'disabled':'')+'>Export library</button><button id="restore">Restore library</button></div><p>Export includes all libraries and their books. Back up before switching devices.</p></details>',
+    "shelfMenu"
   );
-  bindViews();
+  bindShelfControls();
   $("#stats").onclick = dashboard;
   $("#skyButton").onclick = constellation;
   $("#bulk").onclick = bulk;
@@ -97,16 +82,9 @@ function menu() {
     renderShelf();
     panel.close();
   };
-  for (const btn of all("[data-order]"))
-    btn.onclick = () => {
-      ordering = prefs.ordering = btn.dataset.order;
-      savePrefs();
-      renderShelf();
-      panel.close();
-    };
   $("#backup").onclick = backup;
   if (crypto.subtle) {
-    $("#inside").insertAdjacentHTML(
+    $("#transfers").insertAdjacentHTML(
       "beforeend",
       '<button id="sync">Encrypted sync</button>',
     );
@@ -250,12 +228,11 @@ async function refresh() {
   renderShelf();
 }
 function renderShelf() {
-  drawRooms();
   const search = $("#query").value.trim().toLowerCase();
   const books = filterBooks(search);
   syncSelection(books);
   $("#groupName").textContent =
-    prefs.facet || (prefs.group === "All books" ? "My bookshelf" : prefs.group);
+    prefs.facet || (prefs.group === "All books" ? (prefs.room==="*"?"My bookshelf":prefs.room||"Unassigned") : prefs.group);
   $("#count").textContent = books.length;
   const shelf = $("#shelf");
   if (prefs.view === 3 && books.length) {

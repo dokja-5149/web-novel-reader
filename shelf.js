@@ -4,32 +4,37 @@ const layouts = [
   "Compact List",
   "Spine Shelf",
 ];
-function libraryViews() {
-  return (
-    '<h4>Library view</h4><div class="row">' +
-    layouts
-      .map(
-        (label, i) =>
-          '<button data-view="' +
-          i +
-          '" class="' +
-          (prefs.view === i ? "active" : "") +
-          '">' +
-          label +
-          "</button>",
-      )
-      .join("") +
-    "</div>"
-  );
+function shelfControls(){
+  return `<div id="shelfTools">
+    <label>Sort by<select id="ordering"></select></label>
+    <label>Library<select id="room"></select></label>
+    <label>View<select id="shelfView"></select></label>
+    <label id="densityRow">Books per row<select id="density"></select></label>
+    <div class="shelfCommands">
+      <button id="libraries">${icon("book")}Libraries</button>
+      <button id="selectBooks">${icon("check")}${picking?"End selection":"Select books"}</button>
+    </div></div>`;
 }
-function bindViews() {
-  for (const el of all("[data-view]"))
-    el.onclick = () => {
-      prefs.view = +el.dataset.view;
-      savePrefs();
-      renderShelf();
-      panel.close();
-    };
+function bindShelfControls(){
+  for(const sort of ["Recent","Title","Author","Added","Opened","Progress","Status"])$("#ordering").add(new Option(sort,sort,false,sort===ordering));
+  $("#ordering").onchange=e=>{
+    ordering=prefs.ordering=e.target.value;
+    savePrefs();renderShelf();panel.close();
+  };
+  $("#libraries").onclick=manageRooms;
+  $("#selectBooks").disabled=!visibleBooks.length&&!picking;
+  $("#selectBooks").onclick=()=>{panel.close();setPicking(!picking)};
+  $("#room").onchange=e=>{switchRoom(e.target.value);panel.close()};
+  layouts.forEach((label,i)=>$("#shelfView").add(new Option(label,i)));
+  for(const density of ["Auto","4","6","8","10"])$("#density").add(new Option(density,density));
+  drawRooms();
+  $("#shelfView").onchange=e=>{
+    prefs.view=+e.target.value;
+    savePrefs();renderShelf();drawRooms();
+  };
+  $("#density").onchange=e=>{
+    prefs.density=e.target.value;savePrefs();renderShelf();
+  };
 }
 const statuses = [
   "Plan to Read",
@@ -196,21 +201,3 @@ function bulk() {
     await refresh();
   };
 }
-layouts.forEach((label, i) => $("#shelfView").add(new Option(label, i)));
-for (const density of ["Auto", "4", "6", "8", "10"])
-  $("#density").add(
-    new Option(
-      density === "Auto" ? "Auto width" : density + " per row",
-      density,
-    ),
-  );
-$("#shelfView").onchange = (e) => {
-  prefs.view = +e.target.value;
-  savePrefs();
-  renderShelf();
-};
-$("#density").onchange = (e) => {
-  prefs.density = e.target.value;
-  savePrefs();
-  renderShelf();
-};
