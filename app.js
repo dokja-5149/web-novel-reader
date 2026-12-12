@@ -5,7 +5,10 @@ let timer,
   ordering = "Recent";
 function notify(text) {
   clearTimeout(timer);
-  $("#toast").textContent = text;
+  const toast = $("#toast");
+  const host = panel.open ? panel : document.body;
+  if (toast.parentElement !== host) host.append(toast);
+  toast.textContent = text;
   $("#toast").hidden = false;
   timer = setTimeout(() => ($("#toast").hidden = true), 3300);
 }
