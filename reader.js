@@ -349,6 +349,9 @@ function drawSpread() {
   stage.replaceChildren(frame);
   stage.scrollTo(0, 0);
   attachGesture(frame);
+  settleSpread();
+}
+function settleSpread() {
   updateDock();
   if (original() && !zoomed()) {
     const width = Math.min(

@@ -92,11 +92,20 @@ function finishFold() {
   const f = folding;
   cancelAnimationFrame(f.raf);
   folding = null;
+  const pages = f.commit ? f.next : f.old;
+  for (const page of pages) {
+    page.style.clipPath = "";
+    page.style.transform = "";
+    page.classList.remove("reverse");
+    page.querySelector(".shine")?.remove();
+  }
+  f.frame.style.overflow = "";
+  f.frame.replaceChildren(...pages);
   if (f.commit) {
     index = f.dest;
     turnFeedback();
-  }
-  drawSpread();
+    settleSpread();
+  } else paintRanges();
 }
 function beginFold(dir) {
   if (folding || !current || scrolling() || zoomed()) return false;
@@ -104,77 +113,65 @@ function beginFold(dir) {
   if (dest < 0 || dest >= total()) return false;
   const frame = $("#spread");
   if (!frame) return false;
-  if (prefs.transition !== "Curl") {
-    const incoming = document.createElement("div");
-    incoming.className = "incoming";
-    for (let i = 0; i < columns; i++) incoming.append(pageNode(dest + i, i));
-    frame.append(incoming);
-    frame.style.overflow = "hidden";
-    folding = {
-      dest,
-      dir,
-      t: 0,
-      commit: false,
-      draw(t) {
-        if (prefs.transition === "Fade") incoming.style.opacity = t;
+  const old = [...frame.children];
+  const next = Array.from({ length: columns }, (_, i) => pageNode(dest + i, i));
+  const effect = prefs.transition;
+  const to = dir > 0 ? columns - 1 : 0;
+  const reverse =
+    effect === "Curl" && columns === 1 ? pageNode(dest, 0) : next[1 - to];
+  const f = (folding = {
+    frame,
+    old,
+    next,
+    dest,
+    dir,
+    t: 0,
+    commit: false,
+    draw() {},
+  });
+  function mount() {
+    if (folding !== f) return;
+    if (effect === "Curl") {
+      old[to].replaceWith(next[to]);
+      f.draw = paperFold(frame, dir, columns === 1, old[to], reverse);
+    } else {
+      const incoming = document.createElement("div");
+      incoming.className = "incoming";
+      incoming.append(...next);
+      frame.append(incoming);
+      frame.style.overflow = "hidden";
+      f.draw = (t) => {
+        if (effect === "Fade") incoming.style.opacity = t;
         else
           incoming.style.transform =
             "translate" +
-            (prefs.transition === "Vertical" ? "Y" : "X") +
+            (effect === "Vertical" ? "Y" : "X") +
             "(" +
             dir * 100 * (1 - t) +
             "%)";
-      },
-    };
-    folding.draw(0);
-    waitForSheets(frame);
-    return true;
-  }
-  const old = [...frame.children],
-    to = dir > 0 ? columns - 1 : 0;
-  const front = old[to];
-  const beneath = pageNode(dest + to, to);
-  front.replaceWith(beneath);
-  const reverse = pageNode(
-    columns === 1 ? dest : dest + 1 - to,
-    columns === 1 ? 0 : 1 - to,
-  );
-  folding = {
-    dest,
-    dir,
-    commit: false,
-    t: 0,
-    draw: paperFold(frame, dir, columns === 1, front, reverse),
-  };
-  folding.draw(0.0001);
-  waitForSheets(frame);
-  return true;
-}
-function waitForSheets(frame) {
-  const f = folding;
-  const sheets = [...frame.querySelectorAll(".facsimile")];
-  if (!sheets.some((el) => !el.querySelector("canvas"))) return;
-  const draw = f.draw;
-  f.draw = () => {};
-  const cover = document.createElement("div");
-  cover.className = "incoming";
-  for (let i = 0; i < columns; i++) cover.append(pageNode(index + i, i));
-  frame.append(cover);
-  f.ready = Promise.all(sheets.map((el) => el.ready)).then(() => {
-    cover.remove();
-    f.draw = draw;
+      };
+    }
     f.ready = null;
-    if (folding === f) draw(f.t);
-  });
+    f.draw(f.t);
+    if (f.commit) releaseFold();
+  }
+  // Prepare missing bitmaps offscreen. Keep the original spread in place
+  // until both sides are ready, even if the cache evicts the current page.
+  const pending = [...old, ...next, reverse].filter(
+    (page) => page?.dataset.busy,
+  );
+  if (pending.length)
+    f.ready = Promise.all(pending.map((page) => page.ready)).then(mount);
+  else mount();
+  return true;
 }
 function releaseFold(commit = true) {
   const f = folding;
-  if (!f) return;
+  if (!f || f.raf) return;
   f.commit = commit;
   if (f.ready) {
-    f.ready.then(() => {
-      if (folding === f) releaseFold(commit);
-    });
+    if (!commit) finishFold();
+    else f.t = 0;
     return;
   }
   let started;
