@@ -233,7 +233,10 @@ $("#batchDelete").onclick = () => {
 // Use a delegated gesture so a scrolled or replaced tile cannot open a stale book.
 let heldBook;
 function cancelHold() {
-  if (heldBook) clearTimeout(heldBook.timer);
+  if (heldBook) {
+    clearTimeout(heldBook.timer);
+    heldBook.tile.classList.remove("holding");
+  }
   heldBook = null;
 }
 const holdShelf = $("#shelf");
@@ -263,7 +266,9 @@ holdShelf.addEventListener("pointerdown", (e) => {
   )
     return;
   const id = tile.dataset.id;
+  tile.classList.add("holding");
   heldBook = {
+    tile,
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
