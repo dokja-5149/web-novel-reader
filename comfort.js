@@ -142,7 +142,7 @@ function savePrefs() {
 }
 function applyComfort() {
   stopEffects();
-  document.body.classList.toggle("battery",!!prefs.battery);
+  document.body.classList.toggle("battery", !!prefs.battery);
   applyControls();
   styleText();
   atmosphere();

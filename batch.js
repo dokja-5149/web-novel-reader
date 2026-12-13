@@ -17,13 +17,13 @@ function syncSelection(books) {
   document.body.classList.toggle("picking", picking);
   updatePicked();
 }
-function singleBook(){
-  if(picked.size!==1)return;
-  return visibleBooks.find(book=>picked.has(book.id));
+function singleBook() {
+  if (picked.size !== 1) return;
+  return visibleBooks.find((book) => picked.has(book.id));
 }
-$("#singleRename").onclick=()=>{
-  const book=singleBook();
-  if(book)renameBook(book);
+$("#singleRename").onclick = () => {
+  const book = singleBook();
+  if (book) renameBook(book);
 };
 $("#singleDetails").onclick = () => {
   const book = singleBook();
@@ -32,7 +32,7 @@ $("#singleDetails").onclick = () => {
   bookDetails(book);
 };
 function updatePicked() {
-  $("#singleRename").hidden=picked.size!==1;
+  $("#singleRename").hidden = picked.size !== 1;
   $("#singleDetails").hidden = picked.size !== 1;
   $("#picked").textContent = picked.size + " of " + visibleBooks.length;
   $("#pickAll").textContent =
@@ -129,8 +129,8 @@ async function finishBatch(message) {
   notify(message);
 }
 $("#batchEdit").onclick = () => {
-  const book=singleBook();
-  if(book){
+  const book = singleBook();
+  if (book) {
     setPicking(false);
     return edit(book);
   }
@@ -291,7 +291,7 @@ holdShelf.addEventListener("pointerdown", (e) => {
       const selected = holdShelf.querySelector(".chosen .tile");
       if (selected) {
         window.scrollBy(0, selected.getBoundingClientRect().top - top);
-        if(e.pointerType==="mouse")selected.focus({ preventScroll: true });
+        if (e.pointerType === "mouse") selected.focus({ preventScroll: true });
       }
       if (native && prefs.haptic) native.feedback();
     }, 500),

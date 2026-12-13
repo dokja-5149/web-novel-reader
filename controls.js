@@ -33,9 +33,9 @@ function chromeVisible(show) {
     hideTimer = setTimeout(() => {
       if (current && !panel.open && !selecting) chromeVisible(false);
     }, prefs.delay * 1000);
-  if(current && changed && show && !$("#reader").hidden){
-    reveal($("#reader .bar"),0,-7);
-    reveal($("#dock"),0,7);
+  if (current && changed && show && !$("#reader").hidden) {
+    reveal($("#reader .bar"), 0, -7);
+    reveal($("#dock"), 0, 7);
   }
   if (current && changed) queueLayout();
 }

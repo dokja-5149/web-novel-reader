@@ -83,7 +83,10 @@ function notebook(category = "", query = "", scroll = 0) {
   }
   search.oninput = draw;
   draw();
-  if(!scroll)Array.from($("#entries").children).slice(0,5).forEach((entry,i)=>reveal(entry,0,7,225,i*28));
+  if (!scroll)
+    Array.from($("#entries").children)
+      .slice(0, 5)
+      .forEach((entry, i) => reveal(entry, 0, 7, 225, i * 28));
   panel.scrollTop = scroll;
 }
 function entryForm(item, returnTo = () => notebook()) {

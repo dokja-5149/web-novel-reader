@@ -158,10 +158,10 @@ async function openBook(b) {
   ]);
   if (token !== revision) return;
   await layout(current.position);
-  if(token===revision){
-    reveal(stage,0,7,280);
-    reveal($("#reader .bar"),0,-8,200);
-    reveal($("#dock"),0,10,230,35);
+  if (token === revision) {
+    reveal(stage, 0, 7, 280);
+    reveal($("#reader .bar"), 0, -8, 200);
+    reveal($("#dock"), 0, 10, 230, 35);
   }
   if (prefs.delay) chromeVisible(true);
 }
@@ -507,7 +507,15 @@ function bookmark() {
   if (p >= 0) current.marks.splice(p, 1);
   else current.marks.push(at);
   notify(p >= 0 ? "Bookmark removed" : "Page bookmarked");
-  tween($("#mark svg"),[{scale:1},{scale:1.24,rotate:"-10deg"},{scale:1,rotate:"0deg"}],320);
+  tween(
+    $("#mark svg"),
+    [
+      { scale: 1 },
+      { scale: 1.24, rotate: "-10deg" },
+      { scale: 1, rotate: "0deg" },
+    ],
+    320,
+  );
   updateDock();
 }
 function contents(showMarks = false) {
@@ -529,10 +537,15 @@ function contents(showMarks = false) {
     $("#showChapters").setAttribute("aria-pressed", String(!marks));
     $("#showMarks").setAttribute("aria-pressed", String(marks));
   };
-  function changeTab(marks){
-    if($("#chapterList").hidden===marks)return;
+  function changeTab(marks) {
+    if ($("#chapterList").hidden === marks) return;
     selectList(marks);
-    reveal($(marks?"#bookmarkList":"#chapterList"),marks?10:-10,0,185);
+    reveal(
+      $(marks ? "#bookmarkList" : "#chapterList"),
+      marks ? 10 : -10,
+      0,
+      185,
+    );
   }
   $("#showChapters").onclick = () => changeTab(false);
   $("#showMarks").onclick = () => changeTab(true);
