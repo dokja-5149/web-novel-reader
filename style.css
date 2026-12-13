@@ -2204,3 +2204,8 @@ dialog .roomRow input[type="checkbox"] {
   body:not(.still,.battery) #selectionBar:not([hidden]){animation:toolsArrive .22s ease-out}
   body:not(.still,.battery) button:not(.tile):active:not(:disabled){scale:.97}
 }
+@keyframes veilIn {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still,.battery) dialog[open]::backdrop{animation:veilIn 180ms ease-out}
+ body:not(.still,.battery) .shelfMenu details[open]>:not(summary){animation:toolsArrive .2s ease-out}
+}

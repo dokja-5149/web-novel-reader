@@ -10,6 +10,7 @@ function notify(text) {
   if (toast.parentElement !== host) host.append(toast);
   toast.textContent = text;
   $("#toast").hidden = false;
+  reveal(toast,0,9,190);
   timer = setTimeout(() => ($("#toast").hidden = true), 3300);
 }
 function popup(html, style = "", back = null, destination = "Chapters") {
@@ -23,7 +24,12 @@ function popup(html, style = "", back = null, destination = "Chapters") {
     button.onclick = back;
     $("#inside").prepend(button);
   }
-  if (!panel.open) panel.showModal();
+  const opening=!panel.open;
+  if(opening)panel.showModal();
+  const content=$("#inside");
+  if(panel.classList.contains("drawer"))reveal(content,-14,0,235);
+  else if(opening)tween(content,[{opacity:.4,scale:.976},{opacity:1,scale:1}]);
+  else if(back)reveal(content,8,0,185);
   panel.scrollTop = 0;
   nativeControls();
 }
