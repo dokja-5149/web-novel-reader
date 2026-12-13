@@ -40,6 +40,32 @@ def exercise(page, folder):
     swipe((-28, -71))
     swipe((-70, 0), cancel=True)
     assert ev("index===0 && !pointer")
+    # Hold back the next bitmap until after release, as on a large uncached PDF.
+    ev("""() => {
+      window.originalCanvas = $('#spread canvas');
+      const render = pdfCanvas;
+      canvases.clear();
+      const gate = new Promise(resolve => window.resumeRender = resolve);
+      pdfCanvas = async (...args) => { await gate; return render(...args); };
+      beginFold(1);
+      folding.t = .55;
+      releaseFold(false);
+    }""")
+    assert ev("!folding && originalCanvas === $('#spread canvas')")
+    ev("beginFold(1); folding.t=.55; window.prepared=folding.next[0]; releaseFold()")
+    assert ev("!!folding.ready && originalCanvas === $('#spread canvas') && !$('.turn')")
+    ev("resumeRender()")
+    wait("!folding && index===1")
+    assert ev("prepared === $('#spread .paper') && $('#spread canvas').ariaLabel==='PDF page 2'")
+    ev("prefs.layout='Double';prefs.singlePage=false;layout(2)")
+    wait("columns===2 && document.querySelectorAll('#spread canvas').length===2")
+    for direction in [1, -1]:
+        ev("d => {beginFold(d);window.sheets=folding.next;releaseFold()}", direction)
+        wait("!folding")
+        assert ev("sheets.every((el,i)=>el===$('#spread').children[i] && +el.dataset.n===index+i && !el.style.clipPath && !el.style.transform)")
+        assert ev("!$('.turn,.reverse,.shine') && document.querySelectorAll('#spread canvas').length===2")
+    assert ev("index===2")
+    print("Delayed PDF, retained canvases and both double-page directions passed.")
     assert not errors, errors
     print("Short forward and backward swipes, pullback, vertical movement and cancellation passed.")
 
