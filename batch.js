@@ -291,7 +291,7 @@ holdShelf.addEventListener("pointerdown", (e) => {
       const selected = holdShelf.querySelector(".chosen .tile");
       if (selected) {
         window.scrollBy(0, selected.getBoundingClientRect().top - top);
-        selected.focus({ preventScroll: true });
+        if(e.pointerType==="mouse")selected.focus({ preventScroll: true });
       }
       if (native && prefs.haptic) native.feedback();
     }, 500),

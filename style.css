@@ -2209,3 +2209,5 @@ dialog .roomRow input[type="checkbox"] {
  body:not(.still,.battery) dialog[open]::backdrop{animation:veilIn 180ms ease-out}
  body:not(.still,.battery) .shelfMenu details[open]>:not(summary){animation:toolsArrive .2s ease-out}
 }
+.pickable.chosen .tile:focus-visible{outline:none}
+.pickable.chosen:has(.tile:focus-visible){outline-color:#66e5c3}
