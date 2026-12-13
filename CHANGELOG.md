@@ -1,5 +1,11 @@
 # Novelume change history
 
+## 2.2.1 · Android code 7
+
+- Hold one book and choose Rename directly. Single-book Edit includes the title. Bulk editing keeps titles separate.
+- Added hold progress, animated selection feedback, staggered shelf arrivals, drawer reveals, journal transitions, bookmark feedback and reader controls that slide into view.
+- Added motion limits and tests for mouse and touch renaming, saved reading data and motion preferences.
+
 ## 2.2.0 · Android code 6
 
 - Hold a cover, list row or spine to select it and access all book actions. Movement cancels the hold.
