@@ -1,5 +1,10 @@
 # Novelume change history
 
+## 2.2.2 · Android code 8
+
+- Short horizontal touch swipes now complete a page turn. Pulling back or cancelling keeps your place.
+- The reader keeps the current spread visible while the next PDF loads and reuses rendered pages after the animation.
+
 ## 2.2.1 · Android code 7
 
 - Hold one book and choose Rename directly. Single-book Edit includes the title. Bulk editing keeps titles separate.

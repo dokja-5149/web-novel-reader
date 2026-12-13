@@ -58,7 +58,7 @@ Open **Sort → Library** next to the search field to choose **Web Novels**, **L
 - **Move** sends checked books to an existing or new library. When several books are selected, **Edit** changes status, favourites, pins and collection together. **Delete** lists the affected books and requires a permanent deletion confirmation. Export first.
 - Backups include all libraries, even empty ones. Restoring merges library names and adds copies of books. Encrypted sync still merges names and does not propagate deletions.
 
-## Novelume 2.2.1
+## Novelume 2.2.2
 
 **Back up before installing.** In the library, open Sort → Backup & sync → Export library (in 2.1.0, Sort → Export library). Keep the unencrypted JSON in a safe location outside the app. Confirm its size and restore it into a separate browser profile to check a book and bookmark. If an old Android build cannot export, keep that installation and its data. Clearing data or uninstalling can erase the only copy.
 
@@ -66,7 +66,7 @@ Download the two files from [the latest private release](https://github.com/dokj
 
 - PC users can open `Novelume.html` locally. Retain the same browser profile and file path when updating. A different origin may show an empty library. Use Add book → Restore library to import a backup once. Restoring creates copies.
 - Android users can open `Novelume.apk` from Downloads. Keep the existing app if Android rejects an update. Debug signing identities can vary across builds. Only consider replacing an incompatible installation after testing a complete external backup. Import the JSON from Add book after a clean install.
-- The Android package remains `io.github.dokja5149.novelume`. Version code is 7. Future maintainers can set the Actions secret `NOVELUME_DEBUG_KEYSTORE_BASE64` to a private base64 copy of the original Android debug keystore using the standard debug alias and passwords. A new key cannot recover another signing identity. This is a debug distribution, not a Play Store release.
+- The Android package remains `io.github.dokja5149.novelume`. Version code is 8. Future maintainers can set the Actions secret `NOVELUME_DEBUG_KEYSTORE_BASE64` to a private base64 copy of the original Android debug keystore using the standard debug alias and passwords. A new key cannot recover another signing identity. This is a debug distribution, not a Play Store release.
 
 ### Where to find features
 
@@ -101,6 +101,7 @@ python test_navigation.py
 python test_workflows.py
 python test_hold.py
 python test_motion.py
+python test_turns.py
 ```
 
 The touch suite uses a JavaScript bridge double. The storage suite replaces the network transport. Neither validates real devices or a live sync provider. See [change history and limits](CHANGELOG.md).
