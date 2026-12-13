@@ -273,6 +273,7 @@ function renderShelf() {
   const shelf = $("#shelf");
   if (prefs.view === 3 && books.length) {
     renderSpines(books);
+    shelfArrival();
     return;
   }
   spineBooks = [];
@@ -291,6 +292,7 @@ function renderShelf() {
       "Write a story</button></div></div>";
     $("#browse").onclick = () => $("#files").click();
     $("#create").onclick = () => edit();
+    shelfArrival();
     return;
   }
   shelf.innerHTML = books.length ? "" : "<p>No matching books.</p>";
@@ -330,6 +332,7 @@ function renderShelf() {
     bindTile(item, b);
     shelf.append(item);
   }
+  shelfArrival();
 }
 for (const el of all("[data-action]")) {
   el.onclick = el.dataset.action === "add" ? addMenu : comfort;
