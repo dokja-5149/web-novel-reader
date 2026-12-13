@@ -195,17 +195,27 @@ function renameBook(book) {
       esc(book.title) +
       '"></label><button class="primary">Save name</button></form>',
   );
-  $("#renameForm").onsubmit = async (e) => {
+  const form=$("#renameForm"),input=form.elements.title;
+  input.focus();
+  input.select();
+  input.oninput=()=>input.setCustomValidity("");
+  form.onsubmit=async e=>{
     e.preventDefault();
-    const title = new FormData(e.target).get("title").trim();
-    if (!title) return;
-    const latest = (await listBooks()).find((b) => b.id === book.id);
-    if (!latest) return;
-    latest.title = title;
-    await saveMeta(latest);
-    panel.close();
-    await refresh();
-    notify("Book renamed");
+    const title=input.value.trim();
+    if(!title){
+      input.setCustomValidity("Enter a book name.");
+      input.reportValidity();
+      return;
+    }
+    const save=form.querySelector("button");
+    save.disabled=true;
+    try{
+      let found=false;
+      await editSelected([book.id],record=>{record.title=title;found=true});
+      if(!found){notify("This book is no longer on the shelf.");return}
+      if($("#query").value&&!title.toLowerCase().includes($("#query").value.trim().toLowerCase()))$("#query").value="";
+      await finishBatch("Book renamed");
+    }finally{save.disabled=false}
   };
 }
 window.novelumeBack = () => {

@@ -17,13 +17,22 @@ function syncSelection(books) {
   document.body.classList.toggle("picking", picking);
   updatePicked();
 }
+function singleBook(){
+  if(picked.size!==1)return;
+  return visibleBooks.find(book=>picked.has(book.id));
+}
+$("#singleRename").onclick=()=>{
+  const book=singleBook();
+  if(book)renameBook(book);
+};
 $("#singleDetails").onclick = () => {
-  const book = visibleBooks.find((b) => picked.has(b.id));
+  const book = singleBook();
   if (!book) return;
   setPicking(false);
   bookDetails(book);
 };
 function updatePicked() {
+  $("#singleRename").hidden=picked.size!==1;
   $("#singleDetails").hidden = picked.size !== 1;
   $("#picked").textContent = picked.size + " of " + visibleBooks.length;
   $("#pickAll").textContent =
@@ -120,6 +129,11 @@ async function finishBatch(message) {
   notify(message);
 }
 $("#batchEdit").onclick = () => {
+  const book=singleBook();
+  if(book){
+    setPicking(false);
+    return edit(book);
+  }
   const ids = [...picked];
   popup(
     "<h2>Edit " +

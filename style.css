@@ -2164,3 +2164,18 @@ dialog .roomRow input[type="checkbox"] {
     font-size: 13px;
   }
 }
+
+#singleRename {
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#142b2d;
+}
+#renameForm input::selection{background:#ffe3aa;color:#112529}
+@media(max-width:900px){
+  #selectionBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px}
+  #selectionBar button{padding:0 2px;font-size:clamp(12px,3.6vw,15px);min-height:42px;border-radius:12px}
+  #selectionBar #picked{font-size:13px;text-align:center;justify-self:center;margin:0}
+  #cancelPick{grid-column:4;grid-row:1}
+  #selectionBar:has(#singleRename[hidden]) #pickAll{grid-column:2/4}
+  #selectionBar:has(#singleRename[hidden]) #batchMove{grid-column:1/3}
+}
