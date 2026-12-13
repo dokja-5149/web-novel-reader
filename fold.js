@@ -211,7 +211,7 @@ function turn(dir) {
 let pointer;
 function attachGesture(frame) {
   frame.onpointerdown = (e) => {
-    if (selecting || e.button !== 0 || folding) return;
+    if (selecting || e.button !== 0 || folding || !e.isPrimary) return;
     if (!zoomed()) {
       e.preventDefault();
       window.getSelection()?.removeAllRanges();
@@ -253,7 +253,12 @@ function attachGesture(frame) {
     }
     if (prefs.still || prefs.transition === "Instant") return;
     const delta = pointer.x - e.clientX;
-    if (!folding && Math.abs(delta) > 8) beginFold(Math.sign(delta));
+    if (
+      !folding &&
+      Math.abs(delta) > 8 &&
+      Math.abs(delta) > Math.abs(pointer.y - e.clientY)
+    )
+      beginFold(Math.sign(delta));
     if (!folding || folding.raf) return;
     folding.t = Math.min(
       1,
@@ -268,8 +273,15 @@ function attachGesture(frame) {
       return;
     }
     const diff = pointer.x - e.clientX;
-    if (folding) releaseFold(folding.t > 0.17 || Math.abs(diff) > 60);
-    else if (Math.abs(diff) < 9) {
+    const vertical = Math.abs(pointer.y - e.clientY);
+    const distance = Math.abs(diff);
+    // A short, deliberate phone swipe should finish even on a wide PDF.
+    // Use the release point since touch events can skip the last move.
+    const threshold =
+      e.pointerType === "touch" ? 16 : Math.min(60, frame.clientWidth * 0.143);
+    const swipe = distance >= threshold && distance > vertical;
+    if (folding) releaseFold(swipe && diff * folding.dir > 0);
+    else if (distance < 9 && vertical < 9) {
       if (
         Math.abs(pointer.x - innerWidth / 2) <
         Math.min(90, frame.clientWidth * 0.14)
@@ -280,11 +292,11 @@ function attachGesture(frame) {
       }
       spark(e);
       turn(pointer.dir);
-    } else if (prefs.still || prefs.transition === "Instant")
-      turn(Math.sign(diff));
+    } else if (swipe) turn(Math.sign(diff));
     pointer = null;
   };
-  frame.onpointercancel = () => {
+  frame.onpointercancel = frame.onlostpointercapture = (e) => {
+    if (pointer?.id !== e.pointerId) return;
     pointer = null;
     if (folding && !folding.raf) releaseFold(false);
   };
