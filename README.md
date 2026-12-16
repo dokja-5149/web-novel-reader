@@ -11,7 +11,13 @@ npm ci
 npm run build
 ```
 
-Open **dist/Novelume.html** in a modern browser. It includes the fonts, PDF.js worker and EPUB decompression code, so it can run offline. For development, serve this folder as a static site and open index.html. The source version loads pinned dependencies from jsDelivr. To serve the offline version, host the generated HTML instead.
+Open **dist/Novelume.html** in a modern browser. It includes the fonts, PDF.js worker and EPUB decompression code, so it can run offline. To preview the source locally with Python 3, run this command from the repository root and open **http://localhost:8000**:
+
+```sh
+python -m http.server 8000
+```
+
+The source preview loads pinned dependencies from jsDelivr. To serve the self-contained version at the same address, stop the source server and run `python -m http.server 8000 --directory dist`, then open **http://localhost:8000/Novelume.html**.
 
 ## Library
 
